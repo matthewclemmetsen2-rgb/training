@@ -115,7 +115,7 @@ html{overflow-x:clip}
 .swr{position:relative;overflow:hidden}.swr+.swr{border-top:1px solid var(--line)}.swb{position:absolute;right:0;top:0;bottom:0;display:flex;visibility:hidden}.swr.mv .swb,.swr.open .swb{visibility:visible}.swb button{width:88px;font-weight:700;background:var(--raise);color:var(--ink)}.swb button:last-child{background:#B3261E;color:#FFF}
 .swf{position:relative;display:flex;align-items:center;background:var(--surface);touch-action:pan-y}.swr.open .swf{transform:translateX(-176px)}.swf>button:first-child{flex:1;min-width:0;text-align:left;padding:12px 0 12px 16px;min-height:66px}.swf b{display:block;font-size:18px;line-height:1.2}.swf small{font-size:15px;color:var(--muted)}.swf .ok{color:var(--good)}.dots{width:54px;min-height:66px;font:800 22px var(--round);color:var(--muted);flex:none}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:-8px auto 10px}
-#pull{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translate(-50%,-90px);background:var(--ink);color:var(--ground);border-radius:99px;padding:9px 18px;font-weight:700;font-size:15px;z-index:9;pointer-events:none}
+#pull:empty{display:none}#pull{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translate(-50%,-90px);background:var(--ink);color:var(--ground);border-radius:99px;padding:9px 18px;font-weight:700;font-size:15px;z-index:9;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){button{transition:transform .12s}.swf{transition:transform .2s ease-out}.swr.mv .swf{transition:none}}
 button:not(:disabled):active{transform:scale(.965)}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 72px);margin:0 auto;max-width:420px;background:var(--ink);color:var(--ground);border-radius:12px;padding:13px 16px;z-index:60;text-align:center;font-weight:600}
@@ -148,6 +148,7 @@ button:not(:disabled):active{transform:scale(.965)}
 .spl{display:grid;grid-template-columns:34px minmax(0,1fr) 54px 42px 44px;gap:0 8px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}.spl>*{min-height:36px;display:flex;align-items:center}.spl .h{font-size:13px;color:var(--muted);min-height:26px}.spl .r{justify-content:flex-end;color:var(--muted)}.spl .p{position:relative}.spl .p i{position:absolute;left:0;top:4px;bottom:4px;border-radius:8px;background:color-mix(in srgb,var(--orange) 42%,var(--ground))}.spl .p.f i{background:var(--orange)}.spl .p b{position:relative;padding-left:9px}.spl .p.f b{color:#11152B}
 .zn{display:grid;grid-template-columns:86px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:15px;min-height:34px}.zn i{display:block;height:16px;border-radius:6px;min-width:3px}.zn span:last-child{text-align:right;font-weight:700}
 .tip{display:flex;align-items:center;gap:12px;border-radius:16px;padding:11px 14px;margin:10px 0 4px;background:var(--surface);font-size:15px;line-height:1.35}.tip b{display:block}.tip.up{background:var(--good-bg);color:var(--good)}.tip.hold{background:var(--warn-bg);color:var(--warn)}.tip .btn{flex:none;background:var(--good);color:var(--ground)}
+.jump{width:100%;text-align:left;margin:0 0 16px}.jr{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 62px;gap:6px;align-items:center;min-height:46px;border-top:1px solid var(--line);font-weight:700}.jr>:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.jr.h{border:0;font-size:13px;font-weight:500;color:var(--muted);min-height:30px}
 .goal{display:block;width:100%;text-align:left;padding:13px 0;border-top:1px solid var(--line)}.goal .t{height:10px;border-radius:9px;background:var(--sunk);margin:8px 0 6px;overflow:hidden}.goal .t i{display:block;height:100%;border-radius:9px;background:var(--good)}
 .prop{background:var(--surface);border-radius:20px;padding:6px 15px 15px}.prop>div{padding:12px 0;border-bottom:1px solid var(--line)}.prop .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .savebar{position:sticky;bottom:0;background:var(--ground);padding:12px 0 calc(env(safe-area-inset-bottom) + 14px);margin-top:14px;z-index:1}
@@ -346,12 +347,33 @@ function gauge(o) {
   return `<div class="bar" role="img" aria-label="Load ${o.last7} in the last 7 days, ${o.ratio} times your normal week: ${band(o.ratio)[1]}">${z.map((q, i) => `<i class="z ${i === 3 ? 'last' : ''}" style="left:${raw(q[0])}%;width:${raw(q[1]) - raw(q[0])}%;background:var(--${q[2]})"></i>`).join('')}<i class="plate" style="left:${at}%"></i><span class="val" style="${at > 50 ? `right:${Math.max(0, 100 - at - 6)}%` : `left:${Math.max(0, at - 6)}%`}">${o.last7}</span></div>
   <div class="barlab">${z.map(q => `<span style="left:${raw((q[0] + q[1]) / 2)}%">${q[3]}</span>`).join('')}</div>`;
 }
+/** Next week's plan against what the body is used to. Null when nothing stands out. */
+function jump() {
+  const m = S.metrics, o = m.overall, wk = add(monday(today()), 7), big = o.normal > 0 && o.ratio != null && o.next_week > o.normal * 1.3;
+  const inj = m.injuries.filter(x => x.tracked && x.normal >= 3 && x.next_week > x.normal * 1.2).map(x => { const p = S.pain.filter(q => q.injury_id === x.injury_id && q.date >= add(today(), -7)).map(q => +q.pain); return { ...x, top: p.length ? Math.max(...p) : null }; });
+  if (!big && !inj.length) return null;
+  const sore = inj.find(x => ['back_off', 'hold'].includes(x.status) || x.top >= 3), past = Math.max(0, ...m.weeks.map(w => w.lift + w.cardio)), up = (a, b) => Math.round((a / b - 1) * 100);
+  return { wk, big, inj, past, sore, up, key: `${wk}:${big ? Math.round(o.next_week / o.normal * 5) : 0}:${inj.map(x => x.injury_id + Math.round(x.next_week / x.normal * 5) + (x === sore ? '!' : '')).join()}`,
+    t: big ? 'Next week is a big step up' : `Next week asks more of your ${partOf(inj[0])}`,
+    x: [big && `Load ${o.next_week}, against your normal ${o.normal}.`, inj[0] && (big ? `${partOf(inj[0], 1)} load is up ${up(inj[0].next_week, inj[0].normal)}%.` : `Its load is up ${up(inj[0].next_week, inj[0].normal)}%.`), sore && sore.top >= 3 && `Pain reached ${sore.top} this week.`].filter(Boolean).join(' ') };
+}
+const partOf = (x, cap) => { const a = String(x.area); return a === 'Achilles' || cap ? a : a.toLowerCase(); };
+const jumpCard = (j, all) => !j || (!all && store.get('jumpOk') === j.key) ? '' : `<button class="tip hold jump" data-act="jump"><span class="grow"><b>${esc(j.t)}</b>${esc(j.x)}</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
+function jumpView() {
+  const j = jump(), o = S.metrics.overall; if (!j) { toast('Next week looks in line with your normal.'); return; }
+  const list = planned(j.wk, add(j.wk, 6)).filter(s => !s.log), seen = store.get('jumpOk') === j.key;
+  const row = (n, a, b) => `<div class="jr"><span>${esc(n)}</span><b>${n1(a)}</b><b>${n1(b)}</b><b>+${j.up(b, a)}%</b></div>`;
+  sheet('Next week', `<div class="jr h"><span></span><span>Normal</span><span>Next week</span><span>Change</span></div>${j.big ? row('All training', o.normal, o.next_week) : ''}${j.inj.map(x => row(x.name, x.normal, x.next_week)).join('')}
+  <p style="margin:14px 0">${j.big ? `Your normal comes from the three weeks before this one, so a quiet spell makes any proper week look big. ${j.past >= o.next_week ? `Your hardest week in the last eight was ${j.past}, so the total is not new to you.` : `It is also more than any of your last eight weeks. The highest was ${j.past}.`}` : 'Overall your week looks normal. It is this area that gets more work.'}</p>
+  ${j.inj.length ? `<p style="margin:0 0 14px"><b>Let pain decide.</b> If your ${j.inj.map(x => partOf(x)).join(' or ')} is clearly sorer than usual when you get up, skip running that day and ease the leg work.</p>` : ''}
+  <h3>What is planned</h3>${list.map(s => `<button class="rowl" data-act="session" data-id="${esc(s.session_id)}"><span class="grow">${esc(s.workout)}<small>${fmt(s.date)}</small></span><span class="muted">${isLift(s) ? minutesOf(s) ? minutesOf(s) + ' min' : '' : esc((s.items.map(target).filter(Boolean)[0] || '').split(',')[0])}</span></button>`).join('')}
+  <div class="stack" style="margin-top:18px"><button class="btn wide" data-act="jumpAsk">Ask the coach to check it</button>${seen ? '' : '<button class="btn soft wide" data-act="jumpOk">I am happy with next week</button>'}</div><p class="small muted" style="margin-top:12px">The coach only makes suggestions. Nothing changes until you approve it. Load is a rough guide, not an injury forecast.</p>`);
+}
 function viewToday() {
   const t = today(), list = planned(t, t), o = S.metrics.overall, r = S.metrics.recovery;
   const h = S.health.find(x => x.date === t) || {};
   const extra = S.sessions.filter(s => s.date === t && !list.some(p => p.log === s) && s.status === 'done');
   const rate = S.sessions.filter(s => s.date >= add(t, -4) && s.date <= t && needsRating(s)).slice(-3).reverse();
-  const facts = [r.sleep && ['Sleep, 3-day avg', r.sleep + ' h'], r.hrv && ['HRV, normal ' + r.hrv_base, r.hrv + ' ms'], r.rhr && ['Resting HR, normal ' + r.rhr_base, r.rhr]].filter(Boolean);
   const todo = list.filter(s => !s.log), first = todo[0], logged = [...list.filter(s => s.log).map(s => s.log), ...extra], day = `<p class="sub">${fmt(t, { weekday: 'long', day: 'numeric', month: 'long' })}${busy ? ', updating' : ''}</p>`;
   let top, body = '';
   if (W) top = `<div class="hd c-lift">${day}<h1>${esc(W.workout)}</h1><div class="pills"><span>In progress</span><span>${plural(W.ex.reduce((n, e) => n + e.sets.filter(x => x.done).length, 0), 'set')} done</span></div><button class="go" data-act="resume">Carry on</button></div>`;
@@ -369,15 +391,15 @@ function viewToday() {
   const inj = S.metrics.injuries.find(m => (injOf(m.injury_id) || {}).status === 'active'), lastPain = inj && S.pain.filter(p => p.injury_id === inj.injury_id).sort((a, b) => a.date < b.date ? -1 : 1).pop();
   const tiles = (next ? `<button class="tile c-ball" data-act="session" data-id="${esc(next.session_id)}">Next match in<b>${plural(gap, 'day')}</b>${fmt(next.date)}</button>` : '') + (inj ? `<button class="tile c-rehab" data-act="injury" data-id="${esc(inj.injury_id)}">${esc(inj.name)}<b>${lastPain ? lastPain.pain + ' / 10' : '–'}</b>${lastPain ? 'Pain, ' + fmt(lastPain.date, { day: 'numeric', month: 'short' }) : 'No pain logged'}</button>` : '');
   const checked = h.energy && !checkDraft;
-  const check = checked ? `<section><h2>Check-in</h2><div class="row between"><p>Energy ${h.energy} of 5, soreness ${h.soreness || '?'} of 5${h.sore_areas ? ` (${esc(h.sore_areas)})` : ''}${S.pain.filter(p => p.date === t && p.moment === 'morning' && injOf(p.injury_id)).map(p => `<br>${esc(injOf(p.injury_id).name)} this morning ${p.pain} of 10`).join('')}</p><button class="btn plain" data-act="checkOpen">Change</button></div></section>` : `<section class="sunny"><h2>How do you feel today?</h2>${checkForm(h)}</section>`;
-  return `${top}<!--note-->${pending().length ? `<button class="tip up" style="width:100%;text-align:left;margin:0 0 16px" data-act="tab" data-v="coach"><span class="grow"><b>${plural(pending().length, 'suggestion')} from your coach</b>Tap to approve or decline.</span></button>` : ''}${weekStrip()}${body}
+  const check = `<section class="sunny"><h2>How do you feel today?</h2>${checkForm(h)}</section>`;
+  return `${top}<!--note-->${pending().length ? `<button class="tip up" style="width:100%;text-align:left;margin:0 0 16px" data-act="tab" data-v="coach"><span class="grow"><b>${plural(pending().length, 'suggestion')} from your coach</b>Tap to approve or decline.</span></button>` : ''}${jumpCard(jump())}${weekStrip()}${body}
   ${later || logged.length ? `<div class="stack" style="margin-top:14px">${later}${logged.length ? `<div class="list">${logged.map(logRow).join('')}</div>` : ''}</div>` : ''}
   ${tiles ? `<div class="tiles">${tiles}</div>` : ''}
   ${rate.length ? `<section><h2>Still to rate</h2>${rate.map(rateCard).join('')}</section>` : ''}
   ${checked ? '' : check}
-  <section><h2>Your week so far</h2><button style="width:100%;text-align:left" data-act="prog" data-v="load">${gauge(o)}<span class="tag ${esc(o.status)}">${STATUS[o.status]}</span><p class="small" style="margin-top:8px">${esc(o.text)}</p></button>${facts.length ? `<div class="facts three">${facts.map(f => `<div><b>${esc(f[1])}</b><span>${esc(f[0])}</span></div>`).join('')}</div>` : ''}</section>
-  ${S.metrics.injuries.length ? `<section><h2>Injuries</h2><div class="list">${S.metrics.injuries.map(injRow).join('')}</div></section>` : ''}
-  ${checked ? check : ''}
+  <div class="list" style="margin-top:14px"><button class="item" data-act="prog" data-v="load"><span class="grow"><b>Load, last 7 days: ${o.last7}</b>${r.flags && r.flags.length ? `<br><span class="small muted">Recovery: ${esc(r.flags.join(', '))}</span>` : ''}</span><span class="tag ${esc(o.status)}">${STATUS[o.status]}</span></button>
+  ${checked ? `<button class="item" data-act="checkOpen"><span class="grow"><b>Checked in</b><br><span class="small muted">Energy ${h.energy} of 5, soreness ${h.soreness || '?'} of 5${h.sore_areas ? ` (${esc(h.sore_areas)})` : ''}${S.pain.filter(p => p.date === t && p.moment === 'morning' && injOf(p.injury_id)).map(p => `. ${esc(injOf(p.injury_id).name)} this morning ${p.pain} of 10`).join('')}</span></span><span style="color:var(--blue);font-weight:700">Change</span></button>` : ''}
+  ${S.metrics.injuries.filter(m => ['back_off', 'hold'].includes(m.status)).map(injRow).join('')}</div>
   <button class="btn soft wide" style="margin-top:24px" data-act="other">Log something else</button>`;
 }
 /** Monday to Sunday at a glance: filled and ticked is done, outlined is still to come. */
@@ -521,7 +543,14 @@ function progFootball() {
   <section><h2>How you have played</h2>${rated.length ? `${columns(rated.map((s, i) => [fmt(s.date, { day: 'numeric', month: 'numeric' }), matchOf(s).r, i === rated.length - 1 ? 'var(--good)' : 'color-mix(in srgb,var(--good) 38%,var(--ground))']), 80, String)}<div class="facts"><div><b>${sum('g')}</b><span>Goals</span></div><div><b>${sum('a')}</b><span>Assists</span></div><div><b>${n1(mean(rated.map(s => matchOf(s).r)))}</b><span>Average out of 5</span></div></div>` : '<p class="muted">Rate a match and your ratings, goals and assists build up here.</p>'}</section>
   ${recent.length ? `<section><h2>Recent matches</h2>${recent.map(s => { const m = matchOf(s); return `<button class="rowl" data-act="logged" data-id="${esc(s.log_id)}"><span class="grow">${longDate(s.date)}<small>${[m && `Played ${m.r} of 5`, m && m.l && `legs ${m.l}`, s.rpe && `effort ${n1(s.rpe)}`, s.avg_hr && `${n1(s.avg_hr)} bpm`].filter(Boolean).join(', ').replace(/^e/, 'E') || 'Not rated yet'}</small></span><span class="v">${Math.round(s.duration_min)} min</span></button>`; }).join('')}</section>` : ''}`];
 }
+/** Says so when there is too little overnight data to judge recovery. */
+function stale() {
+  const f = k => S.health.filter(h => h[k] != null && h[k] !== '').map(h => h.date).sort().pop(), a = f('sleep_h'), b = f('hrv_ms'), old = d => !d || d < add(today(), -4);
+  return old(a) || old(b) ? `<p class="note">Recovery is only a rough guess right now. ${old(a) ? a ? `Your last sleep reading was ${longDate(a)}. ` : 'There are no sleep readings yet. ' : ''}${old(b) ? b ? `Your last HRV reading was ${longDate(b)}. ` : 'There are no HRV readings yet. ' : ''}Wear your watch overnight to improve it.</p>` : '';
+}
 function progLoad() {
+  const r = S.metrics.recovery;
+  const facts = [r.sleep && ['Sleep, 3-day avg', r.sleep + ' h'], r.hrv && ['HRV, normal ' + r.hrv_base, r.hrv + ' ms'], r.rhr && ['Resting HR, normal ' + r.rhr_base, r.rhr]].filter(Boolean);
   const m = S.metrics, o = m.overall, next = muscleView === 'next';
   const val = x => next ? [x.next_lift, x.next_cardio] : [x.lift, x.cardio];
   const top = Math.max(10, ...m.muscles.map(x => Math.max(x.max || 0, val(x)[0] + val(x)[1])));
@@ -529,7 +558,7 @@ function progLoad() {
   const pc = v => Math.min(100, v / top * 100);
   return ['ink', `${gauge(o)}<span class="tag ${esc(o.status)}">${STATUS[o.status]}</span><p style="margin-top:8px">${esc(o.text)}</p>
   <div class="facts">${o.ratio == null ? `<div><b>${o.last7}</b><span>Last 7 days</span></div>` : ''}<div><b>${o.normal ?? '–'}</b><span>Normal week</span></div>${o.ratio == null ? '' : `<div><b>${Math.round(o.normal * .8)}–${Math.round(o.normal * 1.3)}</b><span>Good for you now</span></div>`}<div><b>${o.next_week || '–'}</b><span>Planned next week</span></div></div>`,
-  `<p class="small muted">Load is how hard a session felt (1 to 10) times its minutes. Treat it as a guide, not an injury forecast.</p>
+  `${jumpCard(jump(), 1)}${facts.length ? `<div class="facts three" style="margin:4px 0 16px">${facts.map(f => `<div><b>${esc(f[1])}</b><span>${esc(f[0])}</span></div>`).join('')}</div>` : ''}${stale()}<p class="small muted">Load is how hard a session felt (1 to 10) times its minutes. Treat it as a guide, not an injury forecast.</p>
   ${targetsFor('load')}
   <section><h2>By muscle</h2><div class="seg"><button data-act="mview" data-v="now" aria-pressed="${!next}">Last 7 days</button><button data-act="mview" data-v="next" aria-pressed="${next}">Planned next week</button></div>
   <div class="key"><span><i style="background:var(--blue)"></i>Lifting sets</span><span><i style="background:var(--orange)"></i>Sport and cardio, estimated</span><span><i style="background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)"></i>Target</span></div>
@@ -1051,6 +1080,7 @@ const A = {
   skip(e) { const s = planned('0000', '9999').find(x => x.session_id === e.dataset.id); close(); queue('saveSession', { session: { log_id: uid('l_'), plan_session_id: s.session_id, date: s.date, workout: s.workout, type: s.type, source: 'app', status: 'skipped' }, sets: [] }).then(() => toast('Marked as skipped')); },
   async delLog(e) { if (outbox.some(o => o.payload.session && o.payload.session.log_id === e.dataset.id)) { toast('Wait for this to upload first.'); return; } if (confirm('Remove this entry from your sheet?')) await act(e, 'Removing', 'deleteSession', { log_id: e.dataset.id }, () => { close(); toast('Entry removed'); }); },
   goal(e) { act(e, 'Saving', 'saveGoal', { goal_id: e.dataset.id, status: e.dataset.v }, goals); },
+  jump: jumpView, jumpOk() { store.set('jumpOk', jump().key); close(); render(); toast('Got it. It will come back if next week gets bigger.'); }, jumpAsk() { close(); askCoach('Next week looks like a big step up from my normal. Check it against my injuries, recovery and goals, keep Wednesday football, and suggest changes only if they are needed.'); },
   decide(e) { const ids = e.dataset.id === 'all' ? pending().map(c => c.item_id) : [e.dataset.id], yes = !!e.dataset.v; act(e, yes ? 'Applying' : 'Closing', 'decide', yes ? { accept: ids } : { decline: ids }, d => toast(d.result.skipped[0] ? 'Not applied: ' + d.result.skipped[0] : yes ? 'Plan updated' : 'Declined, your plan is unchanged', 5000)); },
   undo(e) { act(e, 'Undoing', 'undo', { batch_id: e.dataset.id }, () => toast('Changes undone')); },
   async corosOn(e) { e.disabled = true; e.textContent = 'Contacting COROS'; try { const d = await api('corosStart', { redirect: conn.url }); if (!/^https:\/\/[a-z0-9.-]+\.coros\.com\//.test(d.url)) throw new Error('The COROS address looked wrong.'); connections(d.url); } catch (x) { toast(x.message, 8000); connections(); } },
@@ -1178,7 +1208,7 @@ document.addEventListener('touchmove', e => {
 function endTouch(e) {
   const g = G; G = null; if (!g || !g.go) return; swiped = Date.now(); const d = e.type === 'touchcancel' ? 0 : g.d, far = Math.abs(d) > 60, dir = d < 0 ? 1 : -1;
   if (g.go === 'sheet') { g.el.style.transform = ''; if (d > 90) tryClose(); }
-  else if (g.go === 'pull') { $('#pull').style.transform = ''; if (d > 110) { toast('Refreshing'); refresh(true).then(() => toast(err || 'Up to date')); } }
+  else if (g.go === 'pull') { $('#pull').textContent = ''; if (d > 110) { toast('Refreshing'); refresh(true).then(() => toast(err || 'Up to date')); } }
   else if (g.go === 'row') { g.el.classList.remove('mv'); $('.swf', g.el).style.transform = ''; g.el.classList.toggle('open', g.from + d < -70); }
   else if (g.go !== 'dial') {
     g.el.style.transform = ''; if (!far) return;
