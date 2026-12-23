@@ -107,6 +107,7 @@ html{overflow-x:clip}
 .cd .lt{text-align:center;font-size:16px}.cd .use{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF;color:#11152B;border-radius:18px;padding:6px 6px 6px 16px;font-weight:700;font-size:17px}.cd .use button{min-height:46px;border-radius:14px;padding:0 16px;background:#11152B;color:#FFF;font-weight:700}
 .did{width:100%;min-height:68px;border-radius:22px;background:#FFD43A;color:#11152B;font:800 23px/1.2 var(--round)}.did2{width:100%;min-height:46px;font-weight:700;margin-top:4px}
 .clk{font:800 112px/.95 var(--round);letter-spacing:-.045em;font-variant-numeric:tabular-nums}.rb{height:12px;border-radius:6px;background:var(--k);overflow:hidden;margin:12px 0}.rb i{display:block;height:100%;border-radius:6px;background:#FFF}
+.rbar{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:0 18px 4px;border-radius:18px;background:#0A7A48;color:#FFF;font-weight:700;font-size:16px;overflow:hidden;box-shadow:0 0 0 4px var(--ground);text-align:right}.rbar b{font:800 22px/1 var(--round);font-variant-numeric:tabular-nums;white-space:nowrap}.rbar i{position:absolute;left:0;bottom:0;height:5px;background:#FFF}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair button{height:50px;border-radius:16px;font-size:17px}
 .ef h2{font-size:21px;margin-bottom:10px}.ef p{font-weight:700;margin:10px 0 6px}.ef div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.ef button{min-height:56px;border-radius:17px;background:var(--k);font:800 21px var(--round)}.ef button[aria-pressed=true]{background:#FFF;color:#11152B}
 .nx{display:grid;grid-template-columns:50px minmax(0,1fr) 50px;align-items:center;background:var(--surface);border-radius:22px;min-height:66px;padding:6px 4px}.nx svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}.nx p{text-wrap:balance;font-weight:700;font-size:17px;line-height:1.25;text-align:center}.nx small{display:block;font-size:14px;font-weight:500;color:var(--muted)}.nx button{height:54px;font:700 30px/1 var(--round);color:var(--muted)}.nx button:disabled{opacity:.25}
@@ -924,7 +925,7 @@ function startWorkout(id) {
   saveW(); close(); openLog();
 }
 function openLog() {
-  $('#log').hidden = false; document.body.style.overflow = 'hidden'; if (W.rest && W.rest.end < Date.now()) { W.rest = null; W.ask = []; } drawLog(); $('#log').scrollTop = 0;
+  $('#log').hidden = false; document.body.style.overflow = 'hidden'; if (W.rest && W.rest.end < Date.now()) { if (W.rest.hid) W.rest.over = true; else endRest(); } drawLog(); $('#log').scrollTop = 0;
   if (!store.get('swipeHint') && !W.all) { store.set('swipeHint', 1); toast('Swipe sideways to see other sets. Slide a number up or down to change it.', 7000); }
   if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => wake = w).catch(() => {});
 }
@@ -941,6 +942,12 @@ function order() { const o = []; groups().forEach(g => { const n = Math.max(...g
 const setAt = c => c && W.ex[c[0]] && W.ex[c[0]].sets[c[1]];
 const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
 function nextOpen(c) { const o = order(), k = c ? o.findIndex(x => same(x, c)) : -1, open = x => !setAt(x).done; return o.slice(k + 1).find(open) || o.find(x => open(x) && !same(x, c)) || null; }
+const restTo = () => W.rest && setAt(W.rest.to) && !setAt(W.rest.to).done ? W.rest.to : nextOpen(null);
+const peeking = () => !!W.rest && (W.rest.hid || W.all);
+function endRest() { const to = restTo(); W.rest = null; W.ask = []; W.cur = to; W.how = false; }
+/** Looks at one set without stopping the rest. */
+function look(c) { if (W.rest) { if (W.rest.over && same(c, restTo())) { endRest(); return; } W.rest.hid = true; } W.cur = c; W.how = false; }
+const restBar = () => { const to = restTo(); return `<button class="rbar" data-act="toRest"><b id="ct"></b><span>${W.rest.over ? to ? `Go to ${briefly(to)}` : 'Carry on' : 'Back to rest'}</span><i id="cb"></i></button>`; };
 const curOf = () => setAt(W.cur) ? W.cur : nextOpen(null);
 /** Fills in the likely reps so most sets need one tap. */
 function prefill(c) {
@@ -964,17 +971,17 @@ function effort(list, any) {
 const briefly = c => { const e = W.ex[c[0]], x = setAt(c); return `${esc(e.name)}${e.tr !== 'reps' && nf(x.w) ? ` at ${n1(nf(x.w))} kg` : ''}`; };
 const restFor = c => { const g = groups().find(q => q.includes(c[0])); return Math.max(...g.map(i => W.ex[i].rest)); };
 const straight = (c, n) => !!n && n[0] !== c[0] && n[1] >= c[1] && c[0] < n[0] && groups().find(g => g.includes(c[0])).includes(n[0]);
-function strip(c, small, text) { const o = order(), k = c ? o.findIndex(x => same(x, c)) : o.length; return `<div class="nx"><button data-act="hop" data-v="-1" aria-label="Previous set" ${k > 0 ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p><small>${small}</small>${text}</p><button data-act="hop" data-v="1" aria-label="Next set" ${k < o.length - 1 ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`; }
+function strip(c, small, text, resting) { const o = order(), k = c ? o.findIndex(x => same(x, c)) : o.length; return `<div class="nx"><button data-act="hop" data-v="-1" aria-label="Previous set" ${k > 0 ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p><small>${small}</small>${text}</p><button data-act="hop" data-v="1" aria-label="Next set" ${resting || k < o.length - 1 ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`; }
 function drawLog(slide) {
   const el = $('#log'), c = curOf(), all = W.ex.flatMap(e => e.sets), left = all.filter(x => !x.done).length, y = el.scrollTop; let body;
   if (!W.ex.length) W.all = true;
   if (W.all) body = listAll(c);
   else if (hold) body = holdCard();
-  else if (W.rest && c) body = `<div class="cd rs"><div><div class="cdt"><span>Rest</span><button data-act="untick">Undo set</button></div><div class="clk" id="ct"></div><div class="rb"><i id="cb"></i></div><div class="pair"><button data-act="restAdj" data-v="-15">−15 s</button><button data-act="restAdj" data-v="15">+15 s</button></div></div>${effort(W.ask || [])}<button class="did" data-act="restEnd">Start next set</button></div>${strip(null, 'Next, ' + setLabel(W.ex[c[0]], c[1]).toLowerCase(), briefly(c)).replace('data-act="hop" data-v="-1"', 'data-act="back"')}`;
+  else if (W.rest && !W.rest.hid && c) body = `<div class="cd rs"><div><div class="cdt"><span>Rest</span><button data-act="untick">Undo set</button></div><div class="clk" id="ct"></div><div class="rb"><i id="cb"></i></div><div class="pair"><button data-act="restAdj" data-v="-15">−15 s</button><button data-act="restAdj" data-v="15">+15 s</button></div></div>${effort(W.ask || [])}<button class="did" data-act="restEnd">Start next set</button></div>${strip(c, 'Next, ' + setLabel(W.ex[c[0]], c[1]).toLowerCase(), briefly(c), 1)}`;
   else if (!c || (!left && !W.cur)) body = `<div class="cd rs"><div><div class="cdt"><span>${plural(all.length, 'set')} done</span></div><h1>That's everything</h1></div>${effort(W.ask || [])}<div><button class="did" data-act="finish">Finish workout</button><button class="did2" data-act="seeAll">Add another exercise</button></div></div>${strip(null, 'Need to change something?', 'Go back through your sets')}`;
   else body = setCard(c);
   el.innerHTML = `<div class="lg"><div class="lgt"><button data-act="hideLog">Hide</button><div>${esc(W.workout)}<span id="el">${clock((Date.now() - W.t0) / 1000)}</span></div><button data-act="${W.all ? 'seeOne' : 'seeAll'}">${W.all ? W.ex.length ? 'Back' : '' : 'See all'}</button></div>
-  <div class="seg2" role="img" aria-label="${all.length - left} of ${all.length} sets done">${W.ex.map((e, i) => `<i class="${c && c[0] === i && !W.all ? 'on' : ''}"><b style="width:${e.sets.filter(x => x.done).length / e.sets.length * 100}%"></b></i>`).join('')}</div>${body}</div>`;
+  <div class="seg2" role="img" aria-label="${all.length - left} of ${all.length} sets done">${W.ex.map((e, i) => `<i class="${c && c[0] === i && !W.all ? 'on' : ''}"><b style="width:${e.sets.filter(x => x.done).length / e.sets.length * 100}%"></b></i>`).join('')}</div>${peeking() && !hold ? restBar() : ''}${body}</div>`;
   el.scrollTop = slide ? 0 : y; clocks(); saveW();
   if (slide && calm()) { const k = $('.cd', el); if (k) k.animate([{ transform: `translateX(${slide * 60}px)`, opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'ease-out' }); }
 }
@@ -1000,7 +1007,7 @@ function holdCard() {
 /** Moves the clocks on without redrawing the screen. */
 function clocks() {
   const t = hold || W.rest, a = $('#ct'); if (!t || !a) return; const left = Math.max(0, (t.end - Date.now()) / 1000);
-  a.textContent = hold ? Math.ceil(left) : clock(Math.ceil(left)); $('#cb').style.width = Math.min(100, left / t.total * 100) + '%';
+  a.textContent = hold ? Math.ceil(left) : peeking() ? W.rest.over ? 'Rest over' : 'Rest ' + clock(Math.ceil(left)) : clock(Math.ceil(left)); $('#cb').style.width = Math.min(100, left / t.total * 100) + '%';
 }
 function phase(k, secs) { hold.k = k; hold.total = secs; hold.end = Date.now() + secs * 1000; }
 function beat() {
@@ -1009,7 +1016,12 @@ function beat() {
     if (hold.k !== 'go') { phase('go', hold.secs); beep(1); drawLog(); }
     else if (hold.side < hold.sides) { hold.side++; phase('change', 6); beep(2); drawLog(); }
     else { const c = [hold.i, hold.j]; hold = null; beep(); W.cur = c; A.setDone(); }
-  } else if (!hold && W.rest && now >= W.rest.end) { W.rest = null; W.ask = []; beep(); if (navigator.vibrate) navigator.vibrate(300); if (!W.all) drawLog(1); toast('Rest over. Next set.'); }
+  } else if (!hold && W.rest && !W.rest.over && now >= W.rest.end) {
+    beep(); if (navigator.vibrate) navigator.vibrate(300);
+    if (!peeking()) { endRest(); drawLog(1); toast('Rest over. Next set.'); }
+    else if (W.rest.hid && same(W.cur, restTo())) { W.rest = null; W.ask = []; const b = $('.rbar'); if (b) b.remove(); saveW(); toast('Rest over. This is your next set.'); }
+    else { W.rest.over = true; const b = $('.rbar'); if (b) b.outerHTML = restBar(); saveW(); }
+  }
   clocks();
 }
 const wakeSound = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} };
@@ -1020,7 +1032,7 @@ function bump(f, d) {
   setField(c, f, f === 'w' && !v ? '' : String(v)); const n = $(`#log input[data-f="${f}"]`); if (n) n.value = x[f];
 }
 /** After sets are added, moved or removed, go to the first one still to do in this exercise. */
-function settle(i) { W.rest = null; W.ask = []; const e = W.ex[i], j = e ? e.sets.findIndex(x => !x.done) : -1; W.cur = j >= 0 ? [i, j] : null; saveW(); if ($('#dlg').open) close(); drawLog(); }
+function settle(i) { W.ask = []; const e = W.ex[i], j = e ? e.sets.findIndex(x => !x.done) : -1; W.cur = j >= 0 ? [i, j] : null; if (W.rest) { const to = nextOpen(null); if (!to) W.rest = null; else { W.rest.to = to; W.rest.hid = !!W.cur && !same(W.cur, to); if (!W.cur) W.cur = to; } } saveW(); if ($('#dlg').open) close(); drawLog(); }
 function pickExercise(replace) {
   sheet(replace != null ? 'Swap exercise' : 'Add exercise', `<input id="exq" type="search" placeholder="Search exercises" aria-label="Search exercises" data-replace="${replace ?? ''}"><div id="exl" class="list" style="margin-top:10px"></div>`); listEx('');
 }
@@ -1093,21 +1105,24 @@ const A = {
   setDone() {
     const c = curOf(), x = setAt(c), e = W.ex[c[0]]; if (nf(x.r) == null) { toast(`Enter the ${unitOf(e)} first.`); return; }
     x.done = true; wakeSound(); if (document.activeElement) document.activeElement.blur(); (W.ask ||= []).push(c); const n = nextOpen(c);
-    if (n && !straight(c, n)) { const t = restFor(c); W.rest = { end: Date.now() + t * 1000, total: t }; } else W.rest = null;
+    if (n && !straight(c, n)) { const t = restFor(c); W.rest = { end: Date.now() + t * 1000, total: t, to: n }; } else W.rest = null;
     W.cur = n; W.how = false; drawLog(1);
   },
-  untick(e) { const c = e.dataset.i ? [+e.dataset.i, +e.dataset.j] : (W.ask || []).slice(-1)[0]; if (!setAt(c)) { W.rest = null; drawLog(); return; } const x = setAt(c); x.done = false; x.rpe = ''; W.ask = (W.ask || []).filter(q => !same(q, c)); W.rest = null; W.cur = c; drawLog(-1); },
-  back() { W.cur = (W.ask || []).slice(-1)[0] || W.cur; W.rest = null; W.ask = []; drawLog(-1); },
-  hop(e) { hop(+e.dataset.v); }, carryOn() { W.cur = nextOpen(W.cur); drawLog(1); },
+  untick(e) {
+    const c = e.dataset.i ? [+e.dataset.i, +e.dataset.j] : (W.ask || []).slice(-1)[0]; if (!setAt(c)) { W.rest = null; drawLog(); return; }
+    const x = setAt(c), last = same(c, (W.ask || []).slice(-1)[0]); x.done = false; x.rpe = ''; W.ask = (W.ask || []).filter(q => !same(q, c)); if (last || !peeking()) W.rest = null; W.cur = c; drawLog(-1);
+  },
+  toRest() { W.all = false; if (W.rest.over) endRest(); else { W.cur = restTo(); W.rest.hid = false; } drawLog(1); $('#log').scrollTop = 0; },
+  hop(e) { hop(+e.dataset.v); }, carryOn() { if (W.rest) { A.toRest(); return; } W.cur = nextOpen(W.cur); drawLog(1); },
   bump(e) { bump(e.dataset.f, +e.dataset.v); }, how() { W.how = !W.how; drawLog(); },
   setEff(e) { const x = W.ex[+e.dataset.i].sets[+e.dataset.j], v = +e.dataset.v; x.rpe = nf(x.rpe) === v ? '' : String(v); drawLog(); },
   startHold() { const c = curOf(), x = setAt(c), t = nf(x.r); if (!t) { toast('Enter the seconds first.'); return; } wakeSound(); if (document.activeElement) document.activeElement.blur(); hold = { i: c[0], j: c[1], secs: t, side: 1, sides: isBoth(W.ex[c[0]]) ? 2 : 1 }; phase('ready', 5); W.cur = c; drawLog(1); },
   stopHold() { const h = hold; hold = null; if (h.k === 'go') setAt([h.i, h.j]).r = String(Math.max(1, Math.round(h.secs - (h.end - Date.now()) / 1000))); drawLog(-1); },
-  seeAll() { hold = null; W.all = true; drawLog(); $('#log').scrollTop = 0; }, seeOne() { W.all = false; drawLog(); $('#log').scrollTop = 0; },
-  goEx(e) { const i = +e.dataset.i, j = W.ex[i].sets.findIndex(x => !x.done); W.all = false; if (W.rest && W.cur && W.cur[0] === i) { drawLog(1); return; } W.rest = null; W.ask = []; W.cur = [i, j < 0 ? W.ex[i].sets.length - 1 : j]; drawLog(1); },
+  seeAll() { hold = null; W.all = true; drawLog(); $('#log').scrollTop = 0; }, seeOne() { W.all = false; if (W.rest && W.rest.over) endRest(); drawLog(); $('#log').scrollTop = 0; },
+  goEx(e) { const i = +e.dataset.i, j = W.ex[i].sets.findIndex(x => !x.done); W.all = false; look([i, j < 0 ? W.ex[i].sets.length - 1 : j]); drawLog(1); },
   addSet(e) { const i = +e.dataset.i, s = W.ex[i].sets, l = s[s.length - 1]; s.push({ w: l ? l.w : '', r: '', g: l ? l.g : null, rpe: '', done: false, warm: false }); settle(i); },
   addWarm(e) { const i = +e.dataset.i, x = W.ex[i], k = x.sets.filter(q => q.warm).length, st = stepOf(x, 'w'), w = nf((x.sets.find(q => !q.warm) || {}).w); x.sets.splice(k, 0, { w: w && !isBW(x.name) ? String(Math.max(st, Math.round(w * (k ? .75 : .5) / st) * st)) : '', r: '', g: 5, rpe: '', done: false, warm: true }); settle(i); },
-  restAdj(e) { if (W.rest) { W.rest.end = Math.max(Date.now() + 1000, W.rest.end + +e.dataset.v * 1000); W.rest.total = Math.max(W.rest.total, (W.rest.end - Date.now()) / 1000); clocks(); saveW(); } }, restEnd() { W.rest = null; W.ask = []; drawLog(1); },
+  restAdj(e) { if (W.rest) { W.rest.end = Math.max(Date.now() + 1000, W.rest.end + +e.dataset.v * 1000); W.rest.total = Math.max(W.rest.total, (W.rest.end - Date.now()) / 1000); clocks(); saveW(); } }, restEnd() { endRest(); drawLog(1); },
   useTip(e) { const x = W.ex[+e.dataset.i]; x.sets.forEach(s => { if (!s.done && !s.warm) s.w = String(x.tip.up); }); drawLog(); },
   addEx() { pickExercise(); },
   exMenu(e) { const i = +e.dataset.i, x = W.ex[i]; sheet(x.name, `<div class="stack"><button class="btn soft wide" data-act="swapEx" data-i="${i}">Swap for another exercise</button><button class="btn soft wide" data-act="addSet" data-i="${i}">Add a set</button>${x.tr === 'weight_reps' && !x.sets.some(s => s.done && !s.warm) ? `<button class="btn soft wide" data-act="addWarm" data-i="${i}">Add a warm-up set</button>` : ''}<button class="btn soft wide" data-act="popSet" data-i="${i}">Remove the last set</button>${i ? `<button class="btn soft wide" data-act="upEx" data-i="${i}">Move up</button>` : ''}<button class="btn bad wide" data-act="cutEx" data-i="${i}">Remove exercise</button></div><label class="field" style="margin-top:16px"><span>Rest between sets (seconds)</span><input inputmode="numeric" data-change="rest" data-i="${i}" value="${x.rest}"></label>`); },
@@ -1175,7 +1190,12 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 document.addEventListener('input', e => { const t = e.target; if (t.dataset.f && W) setField([+t.dataset.i, +t.dataset.j], t.dataset.f, t.value); else if (t.id === 'exq') listEx(t.value); else if (t.id === 'lnotes' && L) { L.notes = t.value.trim(); saveBar(); } else if (t.id === 'askbox') store.set('ask', t.value); });
 document.addEventListener('change', e => { const t = e.target; if (t.dataset.change === 'lift' && t.value) { liftName = t.value; render(); } if (t.dataset.change === 'metric') $('#gwho').innerHTML = goalWho(t.value, ''); if (t.dataset.change === 'setMuscle') { setMuscle = t.value; store.set('setMuscle', setMuscle); render(); } if (t.dataset.change === 'rest' && nf(t.value) > 0) { W.ex[+t.dataset.i].rest = Math.min(900, nf(t.value)); saveW(); } });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-act]')) { e.preventDefault(); A[e.target.dataset.act](e.target); } });
-function hop(d) { if (W.rest) { d < 0 ? A.back() : A.restEnd(); return; } const o = order(), k = W.cur || curOf() ? o.findIndex(x => same(x, curOf())) : o.length, n = o[k + d]; if (!n) return; W.cur = n; W.how = false; drawLog(d); }
+function hop(d) {
+  if (W.rest && !W.rest.over) {
+    const p = order(), at = p.findIndex(x => same(x, restTo())); p.splice(at, 0, null); const n = p[(W.rest.hid ? p.findIndex(x => x && same(x, W.cur)) : at) + d];
+    if (n === undefined) return; if (n) look(n); else { W.cur = restTo(); W.rest.hid = false; } drawLog(d); return;
+  }
+  const o = order(), k = W.cur || curOf() ? o.findIndex(x => same(x, curOf())) : o.length, n = o[k + d]; if (!n) return; look(n); drawLog(d); }
 
 /* ---------- touch: every swipe also has a button ---------- */
 let G = null, swiped = 0, lastBig = 0, rep = null;
