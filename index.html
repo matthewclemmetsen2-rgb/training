@@ -123,6 +123,7 @@ html{overflow-x:clip}
 #mini{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));max-width:604px;margin:0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:6px 16px;border-radius:18px;background:#2B45E8;color:#FFF;text-align:left;box-shadow:0 0 0 8px var(--ground)}
 #mini[hidden]{display:none}#mini.rest{background:#0A7A48}#mini.off{background:#3A4268}#mini div{min-width:0}#mini b,#mini div span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mini b{font-size:16px}#mini div span{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}#mini i{font-style:normal;font-weight:800;font-size:16px;flex:none;background:#FFF;color:#11152B;border-radius:12px;padding:9px 14px}
 body.mini #app{padding-bottom:calc(env(safe-area-inset-bottom) + 166px)}body.mini .ask{bottom:calc(130px + env(safe-area-inset-bottom))}body.mini #toast{bottom:calc(env(safe-area-inset-bottom) + 136px)}
+.sheet .tabs{--cd:var(--sunk)}
 #pull:empty{display:none}#pull{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translate(-50%,-90px);background:var(--ink);color:var(--ground);border-radius:99px;padding:9px 18px;font-weight:700;font-size:15px;z-index:9;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){button{transition:transform .12s}.swf{transition:transform .2s ease-out}.swr.mv .swf{transition:none}}
 button:not(:disabled):active{transform:scale(.965)}
@@ -693,6 +694,7 @@ function viewMore() {
   ${it('injuries', 'Injuries and pain', openInj().length ? esc(openInj().map(i => i.name).join(', ')) : 'Nothing being tracked')}
   ${it('history', 'History', 'Everything you have logged')}
   ${it('connections', 'Connections', `COROS ${S.coros.connected ? 'connected' : 'not connected'}, Claude key ${S.has_claude_key ? 'added' : 'missing'}`)}
+  ${it('voiceHelp', 'Guide voice', S.has_guide_key ? 'Natural voice, ' + esc((VOICES.find(v => v[0] === voiceName()) || ['', voiceName()])[1].toLowerCase()) : 'The phone\'s own voice')}
   ${it('settings', 'Coach and training settings', 'Weekly review, maximum heart rate, about you')}
   <a class="item" style="color:inherit;text-decoration:none" href="${esc(/^https:\/\/docs\.google\.com\//.test(S.sheet_url) ? S.sheet_url : '#')}" target="_blank" rel="noopener"><span class="grow"><b>Open the Google Sheet</b><br><span class="small muted">Your data, editable by hand or by Claude</span></span></a></div>
   <div style="margin-top:16px"><button class="btn soft wide" data-act="retry">${busy ? 'Refreshing' : 'Refresh from the sheet'}</button></div>`;
@@ -942,7 +944,7 @@ function other() {
   ${up.length ? `<h3 style="margin:22px 0 4px">Do a planned workout early</h3><div class="list">${up.map(s => `<button class="item" data-act="start" data-id="${esc(s.session_id)}"><span class="grow"><b>${esc(s.workout)}</b><br><span class="small muted">Planned for ${fmt(s.date)}</span></span></button>`).join('')}</div>` : ''}`);
 }
 function quickView(n, lvl) {
-  const q0 = quickOf(n); if (!q0) return; const yoga = q0.type === 'Yoga', nx = yoga ? nextLevel(q0) : { l: 1 }; qLvl = lvl || nx.l; const q = atLevel(q0, qLvl);
+  const q0 = quickOf(n); if (!q0) return; const yoga = q0.type === 'Yoga', nx = yoga ? nextLevel(q0) : { l: 1 }; qLvl = lvl || nx.l; const q = atLevel(q0, qLvl); if (kind(q.type) === 'move' && guideOn('voice')) loadLines(linesOf(quickW(q)));
   sheet(q.workout, `<p class="muted" style="margin:-6px 0 10px">${q.about ? esc(q.about) + ' ' : ''}${quickSub(q).replace(/^./, x => x.toUpperCase())}.</p>${yoga ? `<div class="tabs" style="margin-bottom:8px">${LEVELS.map((x, k) => `<button data-act="quickLvl" data-v="${k + 1}" data-n="${esc(q.workout)}" aria-pressed="${qLvl === k + 1}">Level ${k + 1}</button>`).join('')}</div><p class="small" style="margin-bottom:12px">${esc(nx.t)}${qLvl > 1 ? ` Level ${qLvl} holds are ${Math.round((LEVELS[qLvl - 1] - 1) * 100)}% longer.` : ''}</p>` : ''}<div class="list">${q.items.map(i => `<div class="item" style="cursor:default;align-items:flex-start">${(f => f ? `<span class="th">${f}</span>` : '')(figSvg((exOf(i.exercise) || {}).figure))}<span class="grow"><b>${esc(i.exercise)}</b><br><span class="small muted">${esc(target(i))}${i.notes ? '. ' + esc(plainSay(i.notes)) : ''}</span></span></div>`).join('')}</div>
   <div class="stack" style="margin-top:18px"><button class="btn wide" data-act="quickGo" data-v="${esc(q.workout)}">${kind(q.type) === 'move' ? 'Start guided session' : 'Start now'}</button><button class="btn soft wide" data-act="quickLog" data-v="${esc(q.workout)}">I have already done it</button><button class="btn plain wide" data-act="other">Back to the list</button></div>`);
 }
@@ -1057,21 +1059,73 @@ function closeLog() { if (!W) hold = null; if (hold || (gd && !gd.paused)) pause
 /* ---------- guided player: a voice and a figure, hands free ---------- */
 let gd = null; const guideOn = k => store.get(k) !== 0;
 const canGuide = () => W && kind(W.type) === 'move' && W.ex.length;
-function guideFrom() { if (!canGuide()) return; W.guide = true; gd = null; wakeSound(); const c = nextOpen(null); if (c) gStart(c, true); }
+function guideFrom() { if (!canGuide()) return; W.guide = true; gd = null; wakeSound(); loadLines(linesOf(W)); const c = nextOpen(null); if (c) gStart(c, true); }
 /** Seconds of work, and whether both sides need a turn. */
 function gWork(e, x) { const v = nf(x && x.r) || (x && x.g) || nf(e.hint) || 10, timed = e.tr === 'time', turns = /side to side|alternat/i.test(e.notes); return { secs: timed ? v : v * 5 * (turns && isBoth(e) ? 1.4 : 1), sides: isBoth(e) && !turns ? 2 : 1 }; }
 const talk = t => String(t).split(/\s+/).filter(Boolean).length * .42 + 1.5;
 function guideMins(items) { return Math.max(1, Math.round(items.reduce((a, i) => { const e = { tr: trackOf(i.exercise), hint: String(i.reps || ''), notes: plainSay(i.notes) }, w = gWork(e, { g: nf(i.reps) }); return a + (i.sets || 1) * (w.secs * w.sides + (w.sides > 1 ? 7 : 0)) + Math.max(i.rest_s || 8, talk(i.exercise + ' ' + String(i.notes || '').split('|')[0])) + ((i.sets || 1) - 1) * 6; }, 0) / 60)); }
-let voice = null;
-function speak(t) {
-  const ss = window.speechSynthesis; if (!ss || !guideOn('voice') || !t) return;
-  if (!voice) { const v = ss.getVoices().filter(x => /^en/i.test(x.lang)), s = x => (/en.GB/i.test(x.lang) ? 4 : 0) + (/premium|enhanced|natural/i.test(x.name + x.voiceURI) ? 3 : 0) + (/daniel|kate|serena|stephanie|martha|arthur/i.test(x.name) ? 1 : 0); voice = v.sort((a, b) => s(b) - s(a))[0] || null; }
-  try { ss.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice) u.voice = voice; u.lang = voice ? voice.lang : 'en-GB'; u.rate = .9; ss.speak(u); } catch {}
+let voice = null, say = null, sayT = 0, cutAt = 0, heard = '';
+function pickVoice() { const v = speechSynthesis.getVoices().filter(x => /^en/i.test(x.lang)), s = x => (/en.GB/i.test(x.lang) ? 4 : 0) + (/premium|enhanced|natural/i.test(x.name + x.voiceURI) ? 3 : 0) + (/daniel|kate|serena|stephanie|martha|arthur/i.test(x.name) ? 1 : 0); return v.sort((a, b) => s(b) - s(a))[0] || null; }
+/** Says a line. iPhones can drop a line that follows a cancel at once, so it leaves a gap, checks that the voice started and tries again with the phone's own voice if not. */
+function robot(t, force, tries = 0) {
+  const ss = window.speechSynthesis; if (!ss || !t || (!force && !guideOn('voice'))) return; clearTimeout(sayT);
+  const go = () => {
+    try {
+      voice ||= pickVoice(); const u = say = new SpeechSynthesisUtterance(t), v = tries ? null : voice; if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = .9; u.volume = 1; let on = false;
+      u.onstart = () => { on = true; if (say === u) { heard = 'yes'; voiceNote(); } }; if (ss.paused) ss.resume(); ss.speak(u);
+      sayT = setTimeout(() => { if (on || say !== u || ss.speaking) { if (!on && say === u && ss.speaking) { heard = 'yes'; voiceNote(); } return; } if (tries < 1) robot(t, force, tries + 1); else { heard = 'no'; voiceNote(); } }, 1400);
+    } catch { heard = 'no'; voiceNote(); }
+  };
+  if (ss.speaking || ss.pending || tries) { ss.cancel(); cutAt = Date.now(); } const wait = 150 - (Date.now() - cutAt); if (wait > 0) sayT = setTimeout(go, wait); else go();
 }
-const hush = () => { try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} };
+/* ---------- natural voice: made once by Google through your script, then kept on this phone ---------- */
+const VOICES = [['Sulafat', 'Warm'], ['Achernar', 'Soft'], ['Vindemiatrix', 'Gentle'], ['Aoede', 'Light']], natural = () => !!(S && S.has_guide_key), voiceName = () => (S && S.settings.guide_voice) || 'Sulafat';
+const au = new Audio(), clips = new Map(), making = new Map(); let sayN = 0, primed = false, voiceErr = '', vdb = null;
+const vkey = (t, n) => (n || voiceName()) + '|' + t, talking = () => !!au.src && !au.paused && !au.ended && au.dataset.on === '1';
+const db = () => vdb ||= new Promise((ok, no) => { const q = indexedDB.open('voice', 1); q.onupgradeneeded = () => q.result.createObjectStore('clips'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+const dbDo = async (mode, f) => { try { const d = await db(); return await new Promise((ok, no) => { const q = f(d.transaction('clips', mode).objectStore('clips')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); } catch { return null; } };
+const keep = (k, b64) => { clips.set(k, URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: 'audio/mpeg' }))); };
+/** Gets lines ready to play: from memory, from this phone, or made by Google the first time. */
+async function loadLines(lines, name) {
+  if (!natural()) return; name ||= voiceName(); const need = [], waits = [];
+  for (const t of new Set(lines)) {
+    const k = vkey(t, name); if (clips.has(k)) continue; if (making.has(k)) { waits.push(making.get(k)); continue; }
+    const b = await dbDo('readonly', o => o.get(k)); if (b) keep(k, b); else if (!clips.has(k)) need.push(t);
+  }
+  for (let i = 0; i < need.length; i += 6) {
+    const part = need.slice(i, i + 6).filter(t => !clips.has(vkey(t, name)) && !making.has(vkey(t, name))); if (!part.length) continue;
+    const job = api('voice', { lines: part, voice: name }).then(d => { voiceErr = ''; part.forEach((t, k) => { keep(vkey(t, name), d.audio[k]); dbDo('readwrite', o => o.put(d.audio[k], vkey(t, name))); }); });
+    part.forEach(t => making.set(vkey(t, name), job)); try { await job; } catch (e) { voiceErr = e.message; voiceNote(); break; } finally { part.forEach(t => making.delete(vkey(t, name))); }
+  }
+  await Promise.allSettled(waits);
+}
+/** Unlocks sound during a tap, so later lines can play by themselves. */
+function prime() { if (primed || !natural()) return; primed = true; au.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; au.play().catch(() => {}); }
+function playLine(t, url, n, force) {
+  au.pause(); au.setAttribute('data-on', '1'); au.src = url; heard = '';
+  au.play().then(() => { if (n === sayN) { heard = 'yes'; voiceNote(); } }).catch(e => { if (n === sayN && e.name !== 'AbortError') robot(t, force); });
+}
+function speak(t, force, name) {
+  if (!t || (!force && !guideOn('voice'))) return; const n = ++sayN; stopRobot(); au.pause(); if (!natural()) { robot(t, force); return; }
+  const k = vkey(t, name), have = clips.get(k); if (have) { playLine(t, have, n, force); return; }
+  const slow = new Promise(ok => setTimeout(ok, force ? 15000 : 5000));
+  Promise.race([loadLines([t], name), slow]).then(() => { if (n !== sayN) return; const u = clips.get(k); if (u) playLine(t, u, n, force); else robot(t, force); });
+}
+/** Every line a guided session will say, in order. */
+const openLine = (e, w, parts, again, first) => again ? `${e.name} again.` : `${first ? first + '. ' : ''}${e.name}. ${parts[0] || ''}${w.sides > 1 ? ' Right side first.' : ''}`;
+function linesOf(w0) {
+  const o = []; w0.ex.forEach((e, i) => { const parts = sayParts(e.say || e.notes), w = gWork(e, e.sets[0]); o.push(openLine(e, w, parts, false, i ? '' : w0.workout)); if (e.sets.length > 1) o.push(openLine(e, w, parts, true)); cueTimes(parts.slice(1), w.secs).forEach(c => o.push(c.t)); if (w.sides > 1) o.push(SWITCH); });
+  return [...o, 'Carry on.', THE_END];
+}
+const SWITCH = 'Gently switch. Now the left side.', THE_END = 'That is the end of your session. Well done.';
+const stopRobot = () => { clearTimeout(sayT); say = null; try { const ss = window.speechSynthesis; if (ss && (ss.speaking || ss.pending)) { ss.cancel(); cutAt = Date.now(); } } catch {} };
+const hush = () => { sayN++; au.pause(); stopRobot(); };
+function voiceNote() {
+  const n = $('#vnote'); if (n) n.innerHTML = voiceErr && natural() ? `<b>The natural voice did not load.</b> ${esc(voiceErr)} The phone's own voice is used until it works.` : heard === 'yes' ? '<b>Your phone is speaking now.</b> If you cannot hear it, turn the volume up while it talks, turn silent mode off, and check it is not playing through headphones or a speaker.' : heard === 'no' ? '<b>Your phone did not start the voice.</b> Close the app fully, open it and try again. If that does not work, restart your phone.' : 'Tap the button and listen.';
+}
 function chime(f = 528) { if (!ac) return; const n = ac.currentTime; [[f, .16], [f * 2.01, .05]].forEach(([h, v]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = h; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .02); g.gain.exponentialRampToValueAtTime(.0001, n + 2.4); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + 2.5); }); }
-/** Lets the phone keep playing your own music. */
-function audioMode() { try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch {} }
+/** With the voice on, sound plays even in silent mode. Otherwise the phone can keep playing your own music. */
+function audioMode(loud) { try { const k = loud || (W && W.guide && guideOn('voice')) ? 'playback' : 'ambient'; if (navigator.audioSession && navigator.audioSession.type !== k) navigator.audioSession.type = k; } catch {} }
 function gPhase(k, secs) { gd.k = k; gd.total = secs; gd.end = Date.now() + secs * 1000; gd.said = 0; }
 const sayParts = t => String(t || '').replace(/^\s*Per (side|leg)[^.]*\.\s*|, per (side|leg)\b/i, '').split('|').map(x => x.trim()).filter(Boolean).map(x => x.replace(/^./, y => y.toUpperCase()));
 /** When each line is said during a hold, in seconds from the start. */
@@ -1082,23 +1136,24 @@ function cueTimes(mid, secs) {
 function gStart(c, first) {
   const e = W.ex[c[0]], x = setAt(c), w = gWork(e, x), say = e.say || e.notes, parts = sayParts(say), again = c[1] > 0;
   unpause(); prefill(c); W.cur = c; W.rest = null; W.ask = []; audioMode();
-  const t = again ? `${e.name} again.` : `${first ? W.workout + '. ' : ''}${e.name}. ${parts[0] || ''}${w.sides > 1 ? ' Right side first.' : ''}`;
+  const t = openLine(e, w, parts, again, first ? W.workout : '');
   gd = { c, w, side: 1, mid: cueTimes(parts.slice(1), w.secs), text: again ? 'Once more.' : parts[0] || '' }; gPhase('ready', Math.max(again ? 6 : e.rest < 45 ? e.rest : 8, talk(t))); speak(t);
 }
 function gPause() { if (!gd || gd.paused) return; gd.left = Math.max(1, (gd.end - Date.now()) / 1000); gd.paused = true; hush(); }
-function gPlay() { unpause(); wakeSound(); if (!gd) { gStart(curOf(), !W.ex.some(e => e.sets.some(x => x.done))); return; } gd.end = Date.now() + gd.left * 1000; gd.paused = false; audioMode(); if (gd.k === 'ready') speak(gd.text); }
+function gPlay() { unpause(); wakeSound(); if (!gd) { gStart(curOf(), !W.ex.some(e => e.sets.some(x => x.done))); return; } gd.end = Date.now() + gd.left * 1000; gd.paused = false; audioMode(); speak('Carry on.'); }
 function gBeat(now) {
   if (!gd || gd.paused) return;
-  if (now < gd.end) { const cue = gd.k === 'go' && gd.mid[gd.said]; if (cue && gd.total - (gd.end - now) / 1000 >= cue.at) { gd.said++; gd.text = cue.t; speak(cue.t); const n = $('#gsay'); if (n) n.textContent = cue.t; } return; }
+  if (now < gd.end) { const cue = gd.k === 'go' && gd.mid[gd.said]; if (cue && !talking() && gd.total - (gd.end - now) / 1000 >= cue.at) { gd.said++; gd.text = cue.t; speak(cue.t); const n = $('#gsay'); if (n) n.textContent = cue.t; } return; }
+  if (gd.k !== 'go' && talking() && now < gd.end + 8000) return;
   if (gd.k !== 'go') { gPhase('go', gd.w.secs); chime(); drawLog(); return; }
-  if (gd.side < gd.w.sides) { gd.side = 2; gPhase('change', 7); gd.text = 'Gently switch. Now the left side.'; chime(396); speak(gd.text); drawLog(); return; }
+  if (gd.side < gd.w.sides) { gd.side = 2; gPhase('change', 7); gd.text = SWITCH; chime(396); speak(gd.text); drawLog(); return; }
   setAt(gd.c).done = true; const n = nextOpen(gd.c); chime(396);
-  if (n) gStart(n); else { gd = null; W.guide = false; W.cur = null; speak('That is the end of your session. Well done.'); }
+  if (n) gStart(n); else { gd = null; W.guide = false; W.cur = null; speak(THE_END); }
   drawLog(1);
 }
 function guideCard(c) {
   const e = W.ex[c[0]], g = gd && same(gd.c, c) ? gd : null, n = nextOpen(c), w = gWork(e, setAt(c)), run = g && !g.paused, svg = figSvg((exOf(e.name) || {}).figure, g && g.side > 1 ? 'flip' : ''), tg = (k, t) => `<button data-act="gSound" data-v="${k}" aria-pressed="${guideOn(k)}">${t} ${guideOn(k) ? 'on' : 'off'}</button>`;
-  return `<div class="cd gd ${g && g.k !== 'go' ? 'rs' : ''}"><div><div class="tg">${window.speechSynthesis ? tg('voice', 'Voice') : ''}</div></div>${svg}<div><h1>${esc(e.name)}</h1><p class="say" id="gsay">${esc(g ? g.text : sayParts(e.say || e.notes)[0] || '')}</p></div>
+  return `<div class="cd gd ${g && g.k !== 'go' ? 'rs' : ''}"><div><div class="tg">${window.speechSynthesis ? tg('voice', 'Voice') + (guideOn('voice') ? '<button data-act="voiceHelp" aria-pressed="false">Voice settings</button>' : '') : ''}</div></div>${svg}<div><h1>${esc(e.name)}</h1><p class="say" id="gsay">${esc(g ? g.text : sayParts(e.say || e.notes)[0] || '')}</p></div>
   <div><p class="aim">${!g ? 'Ready when you are' : g.paused ? 'Paused' : { ready: 'Get into position', change: 'Switch sides', go: w.sides > 1 ? (g.side > 1 ? 'Left side' : 'Right side') : e.tr === 'time' ? 'Hold' : 'Move slowly' }[g.k]}</p><div class="clk" id="ct">${clock(Math.ceil(g ? g.paused ? g.left : g.total : w.secs))}</div><div class="rb"><i id="cb" style="width:${g ? (g.paused ? g.left / g.total : 1) * 100 : 100}%"></i></div></div>
   <div><button class="did" data-act="gToggle">${run ? 'Pause' : 'Play'}</button><button class="did2" data-act="gSets">Do it set by set instead</button></div></div>${strip(c, n ? 'Next' : 'Last one', n ? esc(W.ex[n[0]].name) : 'Then you are done')}`;
 }
@@ -1212,7 +1267,7 @@ function beat() {
   }
   clocks();
 }
-const wakeSound = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} };
+const wakeSound = () => { audioMode(); try { if (ac && ac.state === 'interrupted') { ac.close(); ac = null; } ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} if (W && W.guide && guideOn('voice')) prime(); };
 /** Changes a number and carries a new weight over to the sets still to come. */
 function setField(c, f, v) { const e = W.ex[c[0]], x = setAt(c); x[f] = v; if (f === 'w') e.sets.forEach((q, k) => { if (k > c[1] && !q.done && q.warm === x.warm) q.w = v; }); const o = $('#off'); if (o && same(c, curOf())) o.hidden = !offPlan(x); saveW(); }
 function bump(f, d) {
@@ -1249,6 +1304,15 @@ function finish() {
   if (!done) { toast('Finish at least one set first.'); return; }
   finRpe = null; pains = {};
   sheet('Finish workout', `<form data-form="finish" class="stack"><p>${plural(done, 'set')} done.${done < all.length ? ` ${plural(all.length - done, 'set')} not done will be left out.` : ''}</p><label class="field"><span>Minutes</span><input name="mins" inputmode="decimal" value="${Math.max(1, Math.round(gone() / 60))}" required></label><div><p class="small" style="font-weight:600;margin-bottom:6px">How hard was the whole workout?</p><div id="frpe">${scale(10, null, 'frpe', '', ['Very easy', 'Everything I had'])}</div></div>${painAsk()}<label class="field"><span>Notes</span><textarea name="notes" placeholder="Anything the coach should know"></textarea></label><button class="btn wide">Save workout</button></form>`);
+}
+
+const VTEST = 'Sit tall, and take a slow breath in. Relax, and let your hips sink a little lower.';
+function voiceSheet() {
+  heard = ''; const on = natural(), old = !on && !(S.script >= 4);
+  sheet('Guide voice', `<div class="stack">${on ? `<p class="small" style="font-weight:600">Tap a voice to hear it and use it.</p><div class="tabs">${VOICES.map(([v, l]) => `<button data-act="pickVoice" data-v="${v}" aria-pressed="${voiceName() === v}">${l}</button>`).join('')}</div>` : ''}<p id="vnote"></p><button class="btn wide" data-act="voiceTest">Play a test</button>
+  ${on ? `<p class="small muted">Used ${(+S.guide_used || 0).toLocaleString('en-GB')} of ${(+S.guide_limit || 0).toLocaleString('en-GB')} characters this month. The app stops itself at that limit, well inside Google's free allowance. Each line is made once and kept on this phone.</p><button class="btn plain wide" data-act="guideOff">Go back to the phone's own voice</button>` : ''}</div>
+  ${on ? '' : old ? '<p class="small muted" style="margin-top:22px">For a natural voice, update your Google script first, then come back here to add a key.</p>' : '<form data-form="guidekey" class="stack" style="margin-top:26px"><h3>Use a natural voice</h3><p class="small muted">Paste your Google Text-to-Speech key. It is kept in your Google script, not in this app or the sheet.</p><input name="value" type="password" autocomplete="off" placeholder="Google API key" aria-label="Google API key" required><button class="btn wide">Save key</button></form>'}`);
+  voiceNote();
 }
 
 /* ---------- actions ---------- */
@@ -1290,8 +1354,12 @@ const A = {
   corosOff(e) { act(e, 'Disconnecting', 'corosDisconnect', {}, () => connections()); },
   disconnect() { if (outbox.length || W) { toast('Finish and upload your workout first.'); return; } if (confirm('Disconnect this phone? Your sheet is not affected.')) { ['conn', 'state', 'outbox', 'draft', 'ask', 'lastSync', 'bw', ...store.get('dets', []).map(x => 'det.' + x), 'dets'].forEach(k => store.set(k, null)); conn = S = null; err = ''; close(); render(); } },
   hideLog: closeLog, finish, pauseGo() { if (W.paused) { W.all = false; carryOnWork(); } else { W.all = false; pauseWork(); drawLog(); $('#log').scrollTop = 0; } }, goOn() { carryOnWork(); },
-  gToggle() { if (gd && !gd.paused) pauseWork(); else gPlay(); drawLog(); }, gSets() { gPause(); unpause(); gd = null; W.guide = false; drawLog(); }, gGuide() { unpause(); W.guide = true; hold = null; W.rest = null; wakeSound(); gStart(curOf()); drawLog(1); },
-  gSound() { store.set('voice', guideOn('voice') ? 0 : 1); hush(); drawLog(); },
+  gToggle() { if (gd && !gd.paused) pauseWork(); else gPlay(); drawLog(); }, gSets() { gPause(); unpause(); gd = null; W.guide = false; drawLog(); }, gGuide() { unpause(); W.guide = true; loadLines(linesOf(W)); hold = null; W.rest = null; wakeSound(); gStart(curOf()); drawLog(1); },
+  gSound() { const on = !guideOn('voice'); store.set('voice', on ? 1 : 0); hush(); wakeSound(); if (on) speak('Voice on.'); drawLog(); },
+  voiceHelp() { if (W) { pauseWork(); if (!$('#log').hidden) drawLog(); } voiceSheet(); },
+  voiceTest() { heard = ''; voiceNote(); audioMode(1); wakeSound(); audioMode(1); speak(VTEST, true); },
+  async pickVoice(e) { const v = e.dataset.v; heard = ''; voiceErr = ''; S.settings.guide_voice = v; voiceSheet(); $('#vnote').textContent = 'Getting that voice.'; audioMode(1); wakeSound(); prime(); speak(VTEST, true, v); try { setState(await api('saveSetting', { key: 'guide_voice', value: v })); } catch (x) { toast(x.message, 6000); } },
+  guideOff(e) { if (confirm('Remove the key and go back to the phone\'s own voice?')) act(e, 'Removing', 'saveGuideKey', { value: '' }, () => voiceSheet()); },
   discard() { if (confirm('Discard this workout? Its sets will be lost.')) { W = null; saveW(); closeLog(); } },
   setDone() {
     const c = curOf(), x = setAt(c), e = W.ex[c[0]]; if (nf(x.r) == null) { toast(`Enter the ${unitOf(e)} first.`); return; }
@@ -1327,6 +1395,7 @@ const A = {
   frpe(e) { finRpe = +e.dataset.v; $('#frpe').innerHTML = scale(10, finRpe, 'frpe', '', ['Very easy', 'Everything I had']); }, mrpe(e) { manualRpe = +e.dataset.v; $('#mrpe').innerHTML = scale(10, manualRpe, 'mrpe'); }
 };
 const F = {
+  async guidekey(f, b) { const ok = await act(b, 'Checking with Google', 'saveGuideKey', { value: f.value.value }); if (ok) { voiceSheet(); toast('Natural voice is on'); } },
   async connect(f, b) {
     const url = f.url.value.trim(), key = f.key.value.trim();
     if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url) && !(location.hostname === 'localhost' && /^http:\/\/localhost/.test(url))) { toast('The address should start with https://script.google.com and end with /exec.', 6000); return; }
