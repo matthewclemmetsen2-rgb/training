@@ -149,6 +149,10 @@ button:not(:disabled):active{transform:scale(.965)}
 .spl{display:grid;grid-template-columns:34px minmax(0,1fr) 54px 42px 44px;gap:0 8px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}.spl>*{min-height:36px;display:flex;align-items:center}.spl .h{font-size:13px;color:var(--muted);min-height:26px}.spl .r{justify-content:flex-end;color:var(--muted)}.spl .p{position:relative}.spl .p i{position:absolute;left:0;top:4px;bottom:4px;border-radius:8px;background:color-mix(in srgb,var(--orange) 42%,var(--ground))}.spl .p.f i{background:var(--orange)}.spl .p b{position:relative;padding-left:9px}.spl .p.f b{color:#11152B}
 .zn{display:grid;grid-template-columns:86px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:15px;min-height:34px}.zn i{display:block;height:16px;border-radius:6px;min-width:3px}.zn span:last-child{text-align:right;font-weight:700}
 .tip{display:flex;align-items:center;gap:12px;border-radius:16px;padding:11px 14px;margin:10px 0 4px;background:var(--surface);font-size:15px;line-height:1.35}.tip b{display:block}.tip.up{background:var(--good-bg);color:var(--good)}.tip.hold{background:var(--warn-bg);color:var(--warn)}.tip .btn{flex:none;background:var(--good);color:var(--ground)}
+.cd{--c:#2B45E8}.cd.rs{--c:#0A7A48}.cd.was{--c:#1D2342}
+.fig{display:block;width:100%;height:auto;max-height:min(27vh,250px)}.fig path{fill:none;stroke:#FFF;stroke-linecap:round;stroke-linejoin:round}.fig .b{stroke-width:18}.fig .l{stroke-width:12}.fig .a{stroke-width:8.5}.fig .k{stroke-width:8}.fig .o{stroke:var(--c);stroke-width:12.5}.fig .f{opacity:.55}.fig circle{fill:#FFF;stroke:var(--c);stroke-width:2.5}.fig .mat{fill:#0B1450;opacity:.35}.fig .prop{fill:#FFF;opacity:.32}.fig .rope{stroke:#FFD43A;stroke-width:3}.fig.flip{transform:scaleX(-1)}
+.th{--c:#2B45E8;background:#2B45E8;border-radius:14px;width:76px;height:60px;flex:none;display:flex;align-items:center;padding:4px}.th .fig{max-height:52px}.cd .fig.sm{max-height:150px}
+.gd h1{font-size:30px}.gd .say{font-size:17px;line-height:1.4;margin-top:8px}.gd .clk{font-size:76px;text-align:center}.gd .aim{text-align:center;margin:0 0 2px}.tg{display:flex;gap:8px}.tg button{min-height:44px;padding:0 14px;border-radius:14px;background:var(--k);font-weight:700;font-size:15px}.tg button[aria-pressed=false]{background:none;box-shadow:inset 0 0 0 2px var(--k)}
 .pl .wh{font-size:15px;font-weight:700}.jump{width:100%;text-align:left;margin:0 0 16px}.jr{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 62px;gap:6px;align-items:center;min-height:46px;border-top:1px solid var(--line);font-weight:700}.jr>:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.jr.h{border:0;font-size:13px;font-weight:500;color:var(--muted);min-height:30px}
 .goal{display:block;width:100%;text-align:left;padding:13px 0;border-top:1px solid var(--line)}.goal .t{height:10px;border-radius:9px;background:var(--sunk);margin:8px 0 6px;overflow:hidden}.goal .t i{display:block;height:100%;border-radius:9px;background:var(--good)}
 .prop{background:var(--surface);border-radius:20px;padding:6px 15px 15px}.prop>div{padding:12px 0;border-bottom:1px solid var(--line)}.prop .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -265,7 +269,25 @@ function planned(from, to) {
 /** One colour for each kind of training, used everywhere it appears. */
 const kind = (type, items) => { const f = famOf(type); return items && items.length && items.every(i => i.rehab_for) ? 'rehab' : f === 'Strength' ? 'lift' : f === 'Run' ? 'run' : f === 'Field' ? 'ball' : f === 'Mobility' ? 'move' : 'out'; };
 const SHORT = { rehab: 'Rehab', lift: 'Lift', run: 'Run', ball: 'Match', move: 'Move' };
-const shortOf = (type, items) => { const k = kind(type, items); return type === 'Skiing' ? 'Ski' : /sprint|direction/i.test(type) ? 'Speed' : SHORT[k] || famOf(type).slice(0, 7); };
+const shortOf = (type, items) => { const k = kind(type, items); return type === 'Skiing' ? 'Ski' : type === 'Yoga' ? 'Yoga' : /sprint|direction/i.test(type) ? 'Speed' : SHORT[k] || famOf(type).slice(0, 7); };
+/** Draws the pose text from the Exercises tab. Each part is a word and x,y points; ">" separates two positions to move between. */
+function parseFig(t) {
+  return String(t || '').split('>').map(f => { const o = { L: [] }; f.split(';').forEach(p => { const m = p.trim().split(/\s+/), k = (m.shift() || '').toLowerCase(), n = m.join(' ').split(/[\s,]+/).filter(Boolean).map(Number); if (!k) return; if (k === 'top' || k === 'front') o[k] = 1; else if (!n.length || n.some(isNaN)) return; else if (k === 'box' || k === 'line') o.L.push([k, n]); else o[k] = n; }); return o; }).filter(o => o.head && o.back && o.back.length >= 4);
+}
+const pts = n => { const o = []; for (let i = 0; i + 1 < n.length; i += 2) o.push([n[i], n[i + 1]]); return o; };
+const mixFig = (a, b, k) => { if (!b || !k) return a; const o = { ...a }; ['head', 'back', 'arm', 'arm2', 'leg', 'leg2'].forEach(p => { if (a[p] && b[p] && a[p].length === b[p].length) o[p] = a[p].map((v, i) => v + (b[p][i] - v) * k); }); return o; };
+function figParts(f) {
+  const b = pts(f.back), n = b[0], h = b[b.length - 1], up = b[1], d = Math.hypot(up[0] - n[0], up[1] - n[1]) || 1, sh = [n[0] + (up[0] - n[0]) / d * 5, n[1] + (up[1] - n[1]) / d * 5], r = v => Math.round(v * 10) / 10, P = l => 'M' + l.map(p => r(p[0]) + ' ' + r(p[1])).join('L');
+  const off = f.front ? 1 : 0, side = (p, v) => [p[0] + v * off, p[1]], limb = (k, from) => f[k] ? P([from, ...pts(f[k])]) : '';
+  return { leg2: limb('leg2', side(h, -5)), arm2: limb('arm2', side(sh, -7)), leg: limb('leg', side(h, 5)), arm: limb('arm', side(sh, 7)), back: b.length > 2 ? `M${r(n[0])} ${r(n[1])}Q${r(2 * b[1][0] - (n[0] + h[0]) / 2)} ${r(2 * b[1][1] - (n[1] + h[1]) / 2)} ${r(h[0])} ${r(h[1])}` : P(b), neck: P([f.head, n]), head: f.head };
+}
+function figSvg(t, cls) {
+  const F = parseFig(t); if (!F.length) return ''; const f = F[0], xs = [], ys = [];
+  F.forEach(g => ['head', 'back', 'arm', 'arm2', 'leg', 'leg2'].forEach(k => g[k] && pts(g[k]).forEach(p => { xs.push(p[0]); ys.push(p[1]); }))); f.L.forEach(([k, n]) => { xs.push(n[0], k === 'box' ? n[0] + n[2] : n[2]); if (k === 'line') ys.push(n[1], n[3]); });
+  let x0 = Math.min(...xs) - 16, x1 = Math.max(...xs) + 16, y0 = Math.min(...ys) - 15, y1 = f.top ? Math.max(...ys) + 15 : 121; const w = Math.max(x1 - x0, 168); x0 = (x0 + x1 - w) / 2;
+  const q = figParts(f), L = (k, c) => q[k] ? `<path data-p="${k}" class="${c}" d="${q[k]}"/>` : '';
+  return `<svg class="fig ${cls || ''}" viewBox="${x0} ${y0} ${w} ${y1 - y0}" aria-hidden="true"${F.length > 1 ? ` data-fig="${esc(t)}"` : ''}>${f.top ? `<rect class="mat" x="${x0 + 3}" y="${y0 + 2}" width="${w - 6}" height="${y1 - y0 - 4}" rx="12"/>` : `<rect class="mat" x="${x0 + 3}" y="112.5" width="${w - 6}" height="6" rx="3"/>`}${f.L.map(([k, n]) => k === 'box' ? `<rect class="prop" x="${n[0]}" y="${n[1]}" width="${n[2]}" height="${n[3]}" rx="3"/>` : `<path class="rope" d="M${n[0]} ${n[1]}L${n[2]} ${n[3]}"/>`).join('')}${L('leg2', f.front ? 'l' : 'f l')}${f.front ? '' : L('arm2', 'f a')}${L('neck', 'k')}${L('back', 'b')}${L('leg', 'l')}<circle data-p="head" cx="${q.head[0]}" cy="${q.head[1]}" r="10"/>${f.front ? L('arm2', 'a o') + L('arm2', 'a') : ''}${L('arm', 'a o')}${L('arm', 'a')}</svg>`;
+}
 const UPPER = ['Chest', 'Upper back', 'Lats', 'Shoulders', 'Biceps', 'Triceps', 'Forearms'], LOWER = ['Quads', 'Hamstrings', 'Glutes', 'Calves', 'Adductors'];
 /** What kind of session it is, worked out from the exercises in it. */
 function sortOf(type, names, items) {
@@ -398,7 +420,7 @@ function viewToday() {
   else if (first) {
     const lift = isLift(first), m = minutesOf(first), k = kind(first.type, first.items);
     top = `<div class="hd c-${k}">${day}<h1>${esc(first.workout)}</h1><div class="pills">${lift ? `<span>${esc(sortOf(first.type, first.items.map(i => i.exercise), first.items))}</span><span>${plural(first.items.length, 'exercise')}</span>` : `<span>${esc(first.type)}</span>`}${m ? `<span>About ${m} min</span>` : ''}</div>
-    ${lift ? `<button class="go" data-act="start" data-id="${esc(first.session_id)}">Start workout</button>` : `<p class="say" style="margin:0 0 12px">${S.coros.connected ? 'Record it on your watch. It ticks itself off after the next COROS sync.' : 'Record it on your watch, then log it here.'}</p><button class="go" data-act="manual" data-id="${esc(first.session_id)}">Log it by hand</button>`}
+    ${lift ? `<button class="go" data-act="start" data-id="${esc(first.session_id)}">${k === 'move' ? 'Start guided session' : 'Start workout'}</button>` : `<p class="say" style="margin:0 0 12px">${S.coros.connected ? 'Record it on your watch. It ticks itself off after the next COROS sync.' : 'Record it on your watch, then log it here.'}</p><button class="go" data-act="manual" data-id="${esc(first.session_id)}">Log it by hand</button>`}
     <button class="go2" data-act="session" data-id="${esc(first.session_id)}">Edit, move or skip</button></div>`;
     const show = allEx ? first.items : first.items.slice(0, 4), left = first.items.length - show.length;
     body = `<div class="exl">${show.map(i => `<button data-act="session" data-id="${esc(first.session_id)}"><b>${esc(i.exercise)}${(() => { const a = lift && advice(i.exercise, i); return a && a.k === 'up' ? ` <span class="tag good" style="max-width:none">Try ${liftVal(i.exercise, a.up)}</span>` : ''; })()}</b><span>${esc(target(i))}</span></button>`).join('')}${left > 0 ? `<button data-act="allEx" style="color:var(--blue);font-weight:700">Show ${left} more</button>` : ''}</div>`;
@@ -889,23 +911,32 @@ function quicks() {
   return Object.values(by).map(q => { const l = q.items.sort((a, b) => (a.order || 0) - (b.order || 0)); return { ...q, about: String(l[0].intensity || ''), items: l.map(i => ({ ...i, intensity: null })) }; });
 }
 const quickOf = n => quicks().find(q => q.workout === n);
-const quickSub = q => { const m = minutesOf(q), e = q.items.map(i => +i.target_rpe || 0), a = e.reduce((x, y) => x + y, 0) / e.length; return `${m || 5} min, ${a <= 4 ? 'easy' : a <= 6.5 ? 'medium' : 'hard'}`; };
+const quickSub = q => { const m = kind(q.type) === 'move' ? guideMins(q.items) : minutesOf(q), e = q.items.map(i => +i.target_rpe || 0), a = e.reduce((x, y) => x + y, 0) / e.length; return `${m || 5} min, ${a <= 4 ? 'easy' : a <= 6.5 ? 'medium' : 'hard'}`; };
 function other() {
   const up = planned(today(), add(today(), 13)).filter(s => !s.log && s.date !== today() && isLift(s)), all = quicks();
   const rows = (t, l) => l.length ? `<h3 style="margin:20px 0 4px">${t}</h3><div class="list">${l.map(q => `<button class="item" data-act="quickSee" data-v="${esc(q.workout)}"><span class="grow"><span class="row between"><b>${esc(q.workout)}</b><span class="small muted" style="white-space:nowrap">${quickSub(q)}</span></span>${q.about ? `<span class="small muted">${esc(q.about)}</span>` : ''}</span></button>`).join('')}</div>` : '';
-  sheet('Add a workout', `${rows('Stretch and mobility', all.filter(q => kind(q.type) === 'move'))}${rows('Core and conditioning', all.filter(q => kind(q.type) !== 'move'))}
+  sheet('Add a workout', `${rows('Yoga', all.filter(q => q.type === 'Yoga'))}${rows('Stretch and mobility', all.filter(q => kind(q.type) === 'move' && q.type !== 'Yoga'))}${rows('Core and conditioning', all.filter(q => kind(q.type) !== 'move'))}
   <h3 style="margin:22px 0 10px">Something else</h3><div class="stack"><button class="btn soft wide" data-act="manual">Log a sport or cardio session</button><button class="btn soft wide" data-act="blank">Build my own workout</button></div>
   ${up.length ? `<h3 style="margin:22px 0 4px">Do a planned workout early</h3><div class="list">${up.map(s => `<button class="item" data-act="start" data-id="${esc(s.session_id)}"><span class="grow"><b>${esc(s.workout)}</b><br><span class="small muted">Planned for ${fmt(s.date)}</span></span></button>`).join('')}</div>` : ''}`);
 }
-function quickView(n) {
-  const q = quickOf(n); if (!q) return;
-  sheet(q.workout, `<p class="muted" style="margin:-6px 0 10px">${q.about ? esc(q.about) + ' ' : ''}${quickSub(q).replace(/^./, x => x.toUpperCase())}.</p><div class="list">${q.items.map(i => `<div class="item" style="cursor:default"><span class="grow"><b>${esc(i.exercise)}</b><br><span class="small muted">${esc(target(i))}${i.notes ? '. ' + esc(i.notes) : ''}</span></span></div>`).join('')}</div>
-  <div class="stack" style="margin-top:18px"><button class="btn wide" data-act="quickGo" data-v="${esc(q.workout)}">Start now</button><button class="btn soft wide" data-act="quickLog" data-v="${esc(q.workout)}">I have already done it</button><button class="btn plain wide" data-act="other">Back to the list</button></div>`);
+function quickView(n, lvl) {
+  const q0 = quickOf(n); if (!q0) return; const yoga = q0.type === 'Yoga', nx = yoga ? nextLevel(q0) : { l: 1 }; qLvl = lvl || nx.l; const q = atLevel(q0, qLvl);
+  sheet(q.workout, `<p class="muted" style="margin:-6px 0 10px">${q.about ? esc(q.about) + ' ' : ''}${quickSub(q).replace(/^./, x => x.toUpperCase())}.</p>${yoga ? `<div class="tabs" style="margin-bottom:8px">${LEVELS.map((x, k) => `<button data-act="quickLvl" data-v="${k + 1}" data-n="${esc(q.workout)}" aria-pressed="${qLvl === k + 1}">Level ${k + 1}</button>`).join('')}</div><p class="small" style="margin-bottom:12px">${esc(nx.t)}${qLvl > 1 ? ` Level ${qLvl} holds are ${Math.round((LEVELS[qLvl - 1] - 1) * 100)}% longer.` : ''}</p>` : ''}<div class="list">${q.items.map(i => `<div class="item" style="cursor:default;align-items:flex-start">${(f => f ? `<span class="th">${f}</span>` : '')(figSvg((exOf(i.exercise) || {}).figure))}<span class="grow"><b>${esc(i.exercise)}</b><br><span class="small muted">${esc(target(i))}${i.notes ? '. ' + esc(plainSay(i.notes)) : ''}</span></span></div>`).join('')}</div>
+  <div class="stack" style="margin-top:18px"><button class="btn wide" data-act="quickGo" data-v="${esc(q.workout)}">${kind(q.type) === 'move' ? 'Start guided session' : 'Start now'}</button><button class="btn soft wide" data-act="quickLog" data-v="${esc(q.workout)}">I have already done it</button><button class="btn plain wide" data-act="other">Back to the list</button></div>`);
+}
+const LEVELS = [1, 1.15, 1.3, 1.5], lvlOf = s => { const m = String(s.notes || '').match(/\bLevel (\d)\b/); return m ? +m[1] : 1; };
+let qLvl = 1;
+/** Holds and counts of effort 4 or more get longer with the level; warm-ups stay as they are. */
+const atLevel = (q, l) => l > 1 ? { ...q, items: q.items.map(i => { const n = nf(i.reps); if (!n || !(i.target_rpe >= 4)) return i; const v = n * LEVELS[l - 1], t = /\d\s*s/.test(i.reps); return { ...i, reps: String(i.reps).replace(/\d+/, t ? Math.round(v / 5) * 5 : Math.round(v)) }; }) } : q;
+function nextLevel(q) {
+  const s = S.sessions.filter(x => x.workout === q.workout && x.type === q.type && x.status === 'done').sort((a, b) => a.date < b.date ? -1 : 1).pop(); if (!s) return { l: 1, t: 'First time: start at level 1.' };
+  const l = lvlOf(s), e = +s.rpe || 0; if (!e) return { l, t: `Last time was level ${l}.` };
+  return e <= 6 && l < 4 ? { l: l + 1, t: `Last time was level ${l} at effort ${n1(e)}. Ready to hold for longer.` } : e >= 9 && l > 1 ? { l: l - 1, t: `Last time was level ${l} at effort ${n1(e)}. Ease back a little.` } : { l, t: `Last time was level ${l} at effort ${n1(e)}. Stay here for now.` };
 }
 const quickW = q => { const d = new Date(); return { log_id: uid('l_'), plan_session_id: '', workout: q.workout, type: q.type, date: today(), start: d.toTimeString().slice(0, 5), t0: Date.now(), notes: '', ex: q.items.map(i => newEx(i.exercise, i)) }; };
 function quickLog(n) {
-  const q = quickOf(n); if (!q) return; finRpe = null; pains = {};
-  sheet('Log ' + q.workout, `<form data-form="quick" data-id="${esc(q.workout)}" class="stack"><p class="muted" style="margin-top:-6px">This logs every set as planned.</p><div class="row"><label class="field grow"><span>Date</span><input type="date" name="date" max="${today()}" value="${today()}" required></label><label class="field grow"><span>Minutes</span><input name="mins" inputmode="decimal" value="${minutesOf(q) || 5}" required></label></div><div><p class="small" style="font-weight:600;margin-bottom:6px">How hard was it?</p><div id="frpe">${scale(10, null, 'frpe', '', ['Very easy', 'Everything I had'])}</div></div>${painAsk()}<label class="field"><span>Notes</span><textarea name="notes" placeholder="Anything the coach should know"></textarea></label><button class="btn wide">Save workout</button></form>`);
+  let q = quickOf(n); if (!q) return; if (q.type === 'Yoga') q = atLevel(q, qLvl); finRpe = null; pains = {};
+  sheet('Log ' + q.workout, `<form data-form="quick" data-id="${esc(q.workout)}" class="stack"><p class="muted" style="margin-top:-6px">This logs every set as planned.</p><div class="row"><label class="field grow"><span>Date</span><input type="date" name="date" max="${today()}" value="${today()}" required></label><label class="field grow"><span>Minutes</span><input name="mins" inputmode="decimal" value="${(kind(q.type) === 'move' ? guideMins(q.items) : minutesOf(q)) || 5}" required></label></div><div><p class="small" style="font-weight:600;margin-bottom:6px">How hard was it?</p><div id="frpe">${scale(10, null, 'frpe', '', ['Very easy', 'Everything I had'])}</div></div>${painAsk()}<label class="field"><span>Notes</span><textarea name="notes" placeholder="Anything the coach should know"></textarea></label><button class="btn wide">Save workout</button></form>`);
 }
 let manualRpe = null;
 function manual(id) {
@@ -956,23 +987,79 @@ function advice(name, p) {
   if (w > step && missed(last) && days[1] && daysBetween(days[1][0].date, last[0].date) <= 21 && missed(days[1]) && Math.max(...days[1].map(x => x.weight_kg || 0)) >= w) { const d = Math.max(0, Math.floor(w * .925 / step) * step); return { k: 'hold', w: d, t: `Drop to ${kg(d)}${add}`, x: `You fell short of ${lo} reps twice. Build back up from here.` }; }
   return { k: 'info', w, t: `Stay at ${w ? kg(w) + add : 'body weight'}`, x: `Last time: ${did}. Add weight once every set reaches ${hi}.` };
 }
+const plainSay = t => String(t || '').replace(/\s*\|\s*(\(\d+\)\s*)?/g, ' ');
 function newEx(name, p = {}) {
   const prev = lastSets(name), n = Math.max(1, Math.min(20, p.sets || prev.length || 3)), t = trackOf(name);
   const first = nf(p.reps), tip = p.exercise ? advice(name, p) : null, w0 = tip && tip.w != null ? tip.w || '' : p.weight_kg;
-  return { tip, plan: { reps: p.reps, sets: p.sets, weight_kg: p.weight_kg, target_rpe: p.target_rpe, rehab_for: p.rehab_for }, name, target: target(p), notes: p.notes || (exOf(name) || {}).notes || '', rehab: p.rehab_for || '', rest: p.rest_s || 90, tr: t, hint: String(p.reps || ''), sets: Array.from({ length: n }, (_, i) => ({ w: w0 ?? prev[Math.min(i, prev.length - 1)]?.weight_kg ?? '', r: '', g: first != null && /min/i.test(p.reps) ? first * 60 : first, rpe: '', done: false, warm: false })) };
+  return { tip, plan: { reps: p.reps, sets: p.sets, weight_kg: p.weight_kg, target_rpe: p.target_rpe, rehab_for: p.rehab_for }, name, target: target(p), say: String(p.notes || (exOf(name) || {}).notes || ''), notes: plainSay(p.notes || (exOf(name) || {}).notes || ''), rehab: p.rehab_for || '', rest: p.rest_s || 90, tr: t, hint: String(p.reps || ''), sets: Array.from({ length: n }, (_, i) => ({ w: w0 ?? prev[Math.min(i, prev.length - 1)]?.weight_kg ?? '', r: '', g: first != null && /min/i.test(p.reps) ? first * 60 : first, rpe: '', done: false, warm: false })) };
 }
 function startWorkout(id) {
   if (W && !confirm(`${W.workout} is still in progress. Discard it and start this one?`)) return;
   W = null; const s = id && planned('0000', '9999').find(x => x.session_id === id), d = new Date();
   W = { log_id: uid('l_'), plan_session_id: s ? s.session_id : '', workout: s ? s.workout : 'Strength workout', type: s ? s.type : 'Strength', date: today(), start: d.toTimeString().slice(0, 5), t0: Date.now(), notes: '', ex: s ? s.items.map(i => newEx(i.exercise, i)) : [] };
-  saveW(); close(); openLog();
+  if (s) guideFrom(); saveW(); close(); openLog();
 }
 function openLog() {
   $('#log').hidden = false; document.body.style.overflow = 'hidden'; if (W.rest && W.rest.end < Date.now()) { if (W.rest.hid) W.rest.over = true; else endRest(); } drawLog(); $('#log').scrollTop = 0;
-  if (!store.get('swipeHint') && !W.all) { store.set('swipeHint', 1); toast('Swipe sideways to see other sets. Slide a number up or down to change it.', 7000); }
+  if (!store.get('swipeHint') && !W.all && !W.guide) { store.set('swipeHint', 1); toast('Swipe sideways to see other sets. Slide a number up or down to change it.', 7000); }
   if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => wake = w).catch(() => {});
 }
-function closeLog() { $('#log').hidden = true; hold = null; document.body.style.overflow = ''; if (wake) { wake.release().catch(() => {}); wake = null; } render(); }
+function closeLog() { $('#log').hidden = true; hold = null; gPause(); document.body.style.overflow = ''; if (wake) { wake.release().catch(() => {}); wake = null; } render(); }
+/* ---------- guided player: a voice and a figure, hands free ---------- */
+let gd = null; const guideOn = k => store.get(k) !== 0;
+const canGuide = () => W && kind(W.type) === 'move' && W.ex.length;
+function guideFrom() { if (!canGuide()) return; W.guide = true; gd = null; wakeSound(); const c = nextOpen(null); if (c) gStart(c, true); }
+/** Seconds of work, and whether both sides need a turn. */
+function gWork(e, x) { const v = nf(x && x.r) || (x && x.g) || nf(e.hint) || 10, timed = e.tr === 'time', turns = /side to side|alternat/i.test(e.notes); return { secs: timed ? v : v * 5 * (turns && isBoth(e) ? 1.4 : 1), sides: isBoth(e) && !turns ? 2 : 1 }; }
+const talk = t => String(t).split(/\s+/).filter(Boolean).length * .42 + 1.5;
+function guideMins(items) { return Math.max(1, Math.round(items.reduce((a, i) => { const e = { tr: trackOf(i.exercise), hint: String(i.reps || ''), notes: plainSay(i.notes) }, w = gWork(e, { g: nf(i.reps) }); return a + (i.sets || 1) * (w.secs * w.sides + (w.sides > 1 ? 7 : 0)) + Math.max(i.rest_s || 8, talk(i.exercise + ' ' + String(i.notes || '').split('|')[0])) + ((i.sets || 1) - 1) * 6; }, 0) / 60)); }
+let voice = null;
+function speak(t) {
+  const ss = window.speechSynthesis; if (!ss || !guideOn('voice') || !t) return;
+  if (!voice) { const v = ss.getVoices().filter(x => /^en/i.test(x.lang)), s = x => (/en.GB/i.test(x.lang) ? 4 : 0) + (/premium|enhanced|natural/i.test(x.name + x.voiceURI) ? 3 : 0) + (/daniel|kate|serena|stephanie|martha|arthur/i.test(x.name) ? 1 : 0); voice = v.sort((a, b) => s(b) - s(a))[0] || null; }
+  try { ss.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice) u.voice = voice; u.lang = voice ? voice.lang : 'en-GB'; u.rate = .9; ss.speak(u); } catch {}
+}
+const hush = () => { try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} };
+function chime(f = 528) { if (!ac) return; const n = ac.currentTime; [[f, .16], [f * 2.01, .05]].forEach(([h, v]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = h; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .02); g.gain.exponentialRampToValueAtTime(.0001, n + 2.4); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + 2.5); }); }
+/** Lets the phone keep playing your own music. */
+function audioMode() { try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch {} }
+function gPhase(k, secs) { gd.k = k; gd.total = secs; gd.end = Date.now() + secs * 1000; gd.said = 0; }
+const sayParts = t => String(t || '').replace(/^\s*Per (side|leg)[^.]*\.\s*|, per (side|leg)\b/i, '').split('|').map(x => x.trim()).filter(Boolean).map(x => x.replace(/^./, y => y.toUpperCase()));
+/** When each line is said during a hold, in seconds from the start. */
+function cueTimes(mid, secs) {
+  const g = []; mid.forEach(t => { const m = t.match(/^\((\d+)\)\s*(.*)$/); if (m && g.length) g[g.length - 1].push([+m[1], m[2]]); else g.push([[0, m ? m[2] : t]]); });
+  const out = []; let free = 0; g.forEach((l, i) => { let at = Math.max(free, secs * (i + .28) / (g.length + .1)); l.forEach(([w, t], k) => { if (k) at = free + w; out.push({ at, t }); free = at + talk(t) - 1; }); free += 1.5; }); return out.filter(x => x.at < secs - 2.5);
+}
+function gStart(c, first) {
+  const e = W.ex[c[0]], x = setAt(c), w = gWork(e, x), say = e.say || e.notes, parts = sayParts(say), again = c[1] > 0;
+  prefill(c); W.cur = c; W.rest = null; W.ask = []; audioMode();
+  const t = again ? `${e.name} again.` : `${first ? W.workout + '. ' : ''}${e.name}. ${parts[0] || ''}${w.sides > 1 ? ' Right side first.' : ''}`;
+  gd = { c, w, side: 1, mid: cueTimes(parts.slice(1), w.secs), text: again ? 'Once more.' : parts[0] || '' }; gPhase('ready', Math.max(again ? 6 : e.rest < 45 ? e.rest : 8, talk(t))); speak(t);
+}
+function gPause() { if (!gd || gd.paused) return; gd.left = Math.max(1, (gd.end - Date.now()) / 1000); gd.paused = true; hush(); }
+function gPlay() { wakeSound(); if (!gd) { gStart(curOf(), !W.ex.some(e => e.sets.some(x => x.done))); return; } gd.end = Date.now() + gd.left * 1000; gd.paused = false; audioMode(); if (gd.k === 'ready') speak(gd.text); }
+function gBeat(now) {
+  if (!gd || gd.paused) return;
+  if (now < gd.end) { const cue = gd.k === 'go' && gd.mid[gd.said]; if (cue && gd.total - (gd.end - now) / 1000 >= cue.at) { gd.said++; gd.text = cue.t; speak(cue.t); const n = $('#gsay'); if (n) n.textContent = cue.t; } return; }
+  if (gd.k !== 'go') { gPhase('go', gd.w.secs); chime(); drawLog(); return; }
+  if (gd.side < gd.w.sides) { gd.side = 2; gPhase('change', 7); gd.text = 'Gently switch. Now the left side.'; chime(396); speak(gd.text); drawLog(); return; }
+  setAt(gd.c).done = true; const n = nextOpen(gd.c); chime(396);
+  if (n) gStart(n); else { gd = null; W.guide = false; W.cur = null; speak('That is the end of your session. Well done.'); }
+  drawLog(1);
+}
+function guideCard(c) {
+  const e = W.ex[c[0]], g = gd && same(gd.c, c) ? gd : null, n = nextOpen(c), w = gWork(e, setAt(c)), run = g && !g.paused, svg = figSvg((exOf(e.name) || {}).figure, g && g.side > 1 ? 'flip' : ''), tg = (k, t) => `<button data-act="gSound" data-v="${k}" aria-pressed="${guideOn(k)}">${t} ${guideOn(k) ? 'on' : 'off'}</button>`;
+  return `<div class="cd gd ${g && g.k !== 'go' ? 'rs' : ''}"><div><div class="tg">${window.speechSynthesis ? tg('voice', 'Voice') : ''}</div></div>${svg}<div><h1>${esc(e.name)}</h1><p class="say" id="gsay">${esc(g ? g.text : sayParts(e.say || e.notes)[0] || '')}</p></div>
+  <div><p class="aim">${!g ? 'Ready when you are' : g.paused ? 'Paused' : { ready: 'Get into position', change: 'Switch sides', go: w.sides > 1 ? (g.side > 1 ? 'Left side' : 'Right side') : e.tr === 'time' ? 'Hold' : 'Move slowly' }[g.k]}</p><div class="clk" id="ct">${clock(Math.ceil(g ? g.paused ? g.left : g.total : w.secs))}</div><div class="rb"><i id="cb" style="width:${g ? (g.paused ? g.left / g.total : 1) * 100 : 100}%"></i></div></div>
+  <div><button class="did" data-act="gToggle">${run ? 'Pause' : 'Play'}</button><button class="did2" data-act="gSets">Do it set by set instead</button></div></div>${strip(c, n ? 'Next' : 'Last one', n ? esc(W.ex[n[0]].name) : 'Then you are done')}`;
+}
+/** Moves the figures that have two positions. */
+let figRun = 0;
+function moveFigs() {
+  const id = ++figRun; if (!calm()) return; const l = [...document.querySelectorAll('.cd .fig[data-fig]')].map(el => ({ el, f: parseFig(el.dataset.fig) })); if (!l.length) return; const t0 = performance.now();
+  const step = t => { if (id !== figRun || !l[0].el.isConnected) return; if (!(gd && gd.paused)) l.forEach(({ el, f }) => { const q = figParts(mixFig(f[0], f[1], (1 - Math.cos((t - t0) / 5000 * 2 * Math.PI)) / 2)); el.querySelectorAll('[data-p]').forEach(p => { const k = p.dataset.p; if (k === 'head') { p.setAttribute('cx', q.head[0]); p.setAttribute('cy', q.head[1]); } else p.setAttribute('d', q[k]); }); }); requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 /** True when the plan pairs this exercise with the next one, so you go straight across. */
 function linked(i) {
   const a = W.ex[i], b = W.ex[i + 1]; if (!a || !b || a.rest > 30) return false;
@@ -1019,13 +1106,14 @@ function drawLog(slide) {
   const el = $('#log'), c = curOf(), all = W.ex.flatMap(e => e.sets), left = all.filter(x => !x.done).length, y = el.scrollTop; let body;
   if (!W.ex.length) W.all = true;
   if (W.all) body = listAll(c);
+  else if (W.guide && c) body = guideCard(c);
   else if (hold) body = holdCard();
   else if (W.rest && !W.rest.hid && c) body = `<div class="cd rs"><div><div class="cdt"><span>Rest</span><button data-act="untick">Undo set</button></div><div class="clk" id="ct"></div><div class="rb"><i id="cb"></i></div><div class="pair"><button data-act="restAdj" data-v="-15">−15 s</button><button data-act="restAdj" data-v="15">+15 s</button></div></div>${effort(W.ask || [])}<button class="did" data-act="restEnd">Start next set</button></div>${strip(c, 'Next, ' + setLabel(W.ex[c[0]], c[1]).toLowerCase(), briefly(c), 1)}`;
   else if (!c || (!left && !W.cur)) body = `<div class="cd rs"><div><div class="cdt"><span>${plural(all.length, 'set')} done</span></div><h1>That's everything</h1></div>${effort(W.ask || [])}<div><button class="did" data-act="finish">Finish workout</button><button class="did2" data-act="seeAll">Add another exercise</button></div></div>${strip(null, 'Need to change something?', 'Go back through your sets')}`;
   else body = setCard(c);
   el.innerHTML = `<div class="lg"><div class="lgt"><button data-act="hideLog">Hide</button><div>${esc(W.workout)}<span id="el">${clock((Date.now() - W.t0) / 1000)}</span></div><button data-act="${W.all ? 'seeOne' : 'seeAll'}">${W.all ? W.ex.length ? 'Back' : '' : 'See all'}</button></div>
   <div class="seg2" role="img" aria-label="${all.length - left} of ${all.length} sets done">${W.ex.map((e, i) => `<i class="${c && c[0] === i && !W.all ? 'on' : ''}"><b style="width:${e.sets.filter(x => x.done).length / e.sets.length * 100}%"></b></i>`).join('')}</div>${peeking() && !hold ? restBar() : ''}${body}</div>`;
-  el.scrollTop = slide ? 0 : y; clocks(); saveW();
+  el.scrollTop = slide ? 0 : y; clocks(); saveW(); moveFigs();
   if (slide && calm()) { const k = $('.cd', el); if (k) k.animate([{ transform: `translateX(${slide * 60}px)`, opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'ease-out' }); }
 }
 const calm = () => matchMedia('(prefers-reduced-motion:no-preference)').matches;
@@ -1036,8 +1124,8 @@ function setCard(c) {
   const dial = (f, label, val, ph) => `<div class="dial"><button data-act="bump" data-f="${f}" data-v="-1" aria-label="Less ${label}">−</button><label><input inputmode="decimal" data-f="${f}" data-i="${i}" data-j="${j}" value="${esc(val)}" placeholder="${ph}" autocomplete="off">${label}</label><button data-act="bump" data-f="${f}" data-v="1" aria-label="More ${label}">+</button></div>`;
   return `<div class="cd ${x.done ? 'was' : ''}"><div><div class="cdt"><span>${setLabel(e, j)}${x.done ? ', done' : ''}</span><button data-act="exMenu" data-i="${i}">Options</button></div><h1 class="${e.name.length > 26 ? 'long' : ''}">${esc(e.name)}</h1>${e.hint ? `<p class="aim">Aim for ${esc(e.hint.replace(/(\d)s\b/, '$1 seconds').replace('/side', ' each side'))}${/^[\d\s-]+$/.test(e.hint) ? ' ' + u : ''}${both && !/side|leg/i.test(e.hint) ? ' each side' : ''}</p>` : ''}
   ${e.rehab ? `<p class="lim">Rehab${inj ? ' for ' + esc(inj.name) : ''}. Keep pain at ${inj?.pain_limit ?? 5} or below.</p>` : ''}${more ? `<button class="how" data-act="how" aria-expanded="${!!W.how}"><span>${esc(more)}</span>${more.length > 84 ? `<u>${W.how ? 'Show less' : 'Show more'}</u>` : ''}</button>` : ''}</div>
-  <div class="stack">${up ? `<div class="use"><span>${esc(e.tip.t)}</span><button data-act="useTip" data-i="${i}">Use it</button></div>` : ''}${kg && (!timed || nf(x.w)) ? dial('w', bw ? 'kg added' : nf(x.w) == null ? 'kg, tap to type' : 'kg', x.w, bw ? '0' : '–') : ''}${dial('r', both && u === 'reps' ? 'reps each side' : both ? u + ' each side' : u, x.r, '–')}${p || today1 ? `<p class="lt">${[today1 && 'Today: ' + esc(today1), p && 'Last time: ' + esc(setText(p).replace(/^× (\d+)$/, '$1 reps'))].filter(Boolean).join('<br>')}</p>` : ''}</div>
-  ${x.done ? effort([c], 1) + `<div><button class="did" data-act="carryOn">Carry on</button><button class="did2" data-act="untick" data-i="${i}" data-j="${j}">Mark as not done</button></div>` : timed ? `<div><button class="did" data-act="startHold">Start timer</button><button class="did2" data-act="setDone">Already done it</button></div>` : '<button class="did" data-act="setDone">Set done</button>'}</div>
+  ${kg && !timed ? '' : figSvg((exOf(e.name) || {}).figure, 'sm')}<div class="stack">${up ? `<div class="use"><span>${esc(e.tip.t)}</span><button data-act="useTip" data-i="${i}">Use it</button></div>` : ''}${kg && (!timed || nf(x.w)) ? dial('w', bw ? 'kg added' : nf(x.w) == null ? 'kg, tap to type' : 'kg', x.w, bw ? '0' : '–') : ''}${dial('r', both && u === 'reps' ? 'reps each side' : both ? u + ' each side' : u, x.r, '–')}${p || today1 ? `<p class="lt">${[today1 && 'Today: ' + esc(today1), p && 'Last time: ' + esc(setText(p).replace(/^× (\d+)$/, '$1 reps'))].filter(Boolean).join('<br>')}</p>` : ''}</div>
+  ${x.done ? effort([c], 1) + `<div><button class="did" data-act="carryOn">Carry on</button><button class="did2" data-act="untick" data-i="${i}" data-j="${j}">Mark as not done</button></div>` : timed ? `<div><button class="did" data-act="startHold">Start timer</button><button class="did2" data-act="setDone">Already done it</button></div>` : '<button class="did" data-act="setDone">Set done</button>'}${canGuide() && !x.done ? '<button class="did2" style="margin-top:-8px" data-act="gGuide">Guide me through it</button>' : ''}</div>
   ${x.done ? strip(c, n ? 'Still to do' : 'Every set is done', n ? briefly(n) : 'Carry on to finish') : strip(c, !n ? 'Last set' : straight(c, n) ? 'Superset: go straight to' : `Then rest for ${clock(restFor(c))}`, n ? n[0] === c[0] ? setLabel(W.ex[n[0]], n[1]) : briefly(n) : 'Then finish the workout')}`;
 }
 function listAll(c) {
@@ -1049,12 +1137,13 @@ function holdCard() {
 }
 /** Moves the clocks on without redrawing the screen. */
 function clocks() {
-  const t = hold || W.rest, a = $('#ct'); if (!t || !a) return; const left = Math.max(0, (t.end - Date.now()) / 1000);
-  a.textContent = hold ? Math.ceil(left) : peeking() ? W.rest.over ? 'Rest over' : 'Rest ' + clock(Math.ceil(left)) : clock(Math.ceil(left)); $('#cb').style.width = Math.min(100, left / t.total * 100) + '%';
+  const g = W && W.guide, t = g ? gd && !gd.paused && gd : hold || W.rest, a = $('#ct'); if (!t || !a) return; const left = Math.max(0, (t.end - Date.now()) / 1000);
+  a.textContent = g ? clock(Math.ceil(left)) : hold ? Math.ceil(left) : peeking() ? W.rest.over ? 'Rest over' : 'Rest ' + clock(Math.ceil(left)) : clock(Math.ceil(left)); $('#cb').style.width = Math.min(100, left / t.total * 100) + '%';
 }
 function phase(k, secs) { hold.k = k; hold.total = secs; hold.end = Date.now() + secs * 1000; }
 function beat() {
   if (!W || $('#log').hidden) return; const e = $('#el'), now = Date.now(); if (e) e.textContent = clock((now - W.t0) / 1000);
+  if (W.guide) { if (!W.all) { gBeat(now); clocks(); } return; }
   if (hold && now >= hold.end) {
     if (hold.k !== 'go') { phase('go', hold.secs); beep(1); drawLog(); }
     else if (hold.side < hold.sides) { hold.side++; phase('change', 6); beep(2); drawLog(); }
@@ -1075,7 +1164,7 @@ function bump(f, d) {
   setField(c, f, f === 'w' && !v ? '' : String(v)); const n = $(`#log input[data-f="${f}"]`); if (n) n.value = x[f];
 }
 /** After sets are added, moved or removed, go to the first one still to do in this exercise. */
-function settle(i) { W.ask = []; const e = W.ex[i], j = e ? e.sets.findIndex(x => !x.done) : -1; W.cur = j >= 0 ? [i, j] : null; if (W.rest) { const to = nextOpen(null); if (!to) W.rest = null; else { W.rest.to = to; W.rest.hid = !!W.cur && !same(W.cur, to); if (!W.cur) W.cur = to; } } saveW(); if ($('#dlg').open) close(); drawLog(); }
+function settle(i) { W.ask = []; gd = null; const e = W.ex[i], j = e ? e.sets.findIndex(x => !x.done) : -1; W.cur = j >= 0 ? [i, j] : null; if (W.rest) { const to = nextOpen(null); if (!to) W.rest = null; else { W.rest.to = to; W.rest.hid = !!W.cur && !same(W.cur, to); if (!W.cur) W.cur = to; } } saveW(); if ($('#dlg').open) close(); drawLog(); }
 function pickExercise(replace) {
   sheet(replace != null ? 'Swap exercise' : 'Add exercise', `<input id="exq" type="search" placeholder="Search exercises" aria-label="Search exercises" data-replace="${replace ?? ''}"><div id="exl" class="list" style="margin-top:10px"></div>`); listEx('');
 }
@@ -1115,8 +1204,8 @@ const A = {
   bview(e) { ballView = e.dataset.v; render(); },
   lrpe(e) { L.rpe = +e.dataset.v; drawRate(); }, lplay(e) { L.m.r = +e.dataset.v; drawRate(); }, llegs(e) { L.m.l = +e.dataset.v; drawRate(); }, lpain(e) { L.pain[e.dataset.id] = +e.dataset.v; drawRate(); }, lstep(e) { const k = e.dataset.k; L.m[k] = Math.max(0, Math.min(20, L.m[k] + +e.dataset.v)); drawRate(); },
   close: tryClose, retry() { outbox.forEach(o => delete o.error); refresh(); },
-  start(e) { startWorkout(e.dataset.id); }, blank() { startWorkout(''); }, quickSee(e) { quickView(e.dataset.v); }, quickLog(e) { quickLog(e.dataset.v); },
-  quickGo(e) { const q = quickOf(e.dataset.v); if (!q || (W && !confirm(`${W.workout} is still in progress. Discard it and start this one?`))) return; W = null; W = quickW(q); saveW(); close(); openLog(); }, resume() { openLog(); }, other, routines, goals, history, settings, injuries,
+  start(e) { startWorkout(e.dataset.id); }, blank() { startWorkout(''); }, quickSee(e) { quickView(e.dataset.v); }, quickLog(e) { quickLog(e.dataset.v); }, quickLvl(e) { quickView(e.dataset.n, +e.dataset.v); },
+  quickGo(e) { const q = quickOf(e.dataset.v); if (!q || (W && !confirm(`${W.workout} is still in progress. Discard it and start this one?`))) return; W = null; W = quickW(q.type === 'Yoga' ? atLevel(q, qLvl) : q); if (q.type === 'Yoga') W.level = qLvl; guideFrom(); saveW(); close(); openLog(); }, resume() { openLog(); }, other, routines, goals, history, settings, injuries,
   injury(e) { injuryView(e.dataset.id); }, addPain(e) { addPain(e.dataset.id); }, editInj(e) { editInj(e.dataset.id); },
   painPick(e) { const k = e.dataset.id, v = +e.dataset.v; if (pains[k] === v) delete pains[k]; else pains[k] = v; $('#painask').innerHTML = painAskIn(); },
   pain1(e) { painPick1 = +e.dataset.v; $('#pp').innerHTML = painScale('pain1', e.dataset.id, painPick1); }, painDay(e) { $('#rp').textContent = e.dataset.v; },
@@ -1144,7 +1233,8 @@ const A = {
   async sync(e) { toast('First sync can take a few minutes. Keep the app open.', 6000); const d = await act(e, 'Syncing', 'corosSync', {}); if (d) { toast(d.result.message, 6000); connections(); } else refresh(true); },
   corosOff(e) { act(e, 'Disconnecting', 'corosDisconnect', {}, () => connections()); },
   disconnect() { if (outbox.length || W) { toast('Finish and upload your workout first.'); return; } if (confirm('Disconnect this phone? Your sheet is not affected.')) { ['conn', 'state', 'outbox', 'draft', 'ask', 'lastSync', 'bw', ...store.get('dets', []).map(x => 'det.' + x), 'dets'].forEach(k => store.set(k, null)); conn = S = null; err = ''; close(); render(); } },
-  hideLog: closeLog, finish,
+  hideLog: closeLog, finish, gToggle() { if (gd && !gd.paused) gPause(); else gPlay(); drawLog(); }, gSets() { gPause(); gd = null; W.guide = false; drawLog(); }, gGuide() { W.guide = true; hold = null; W.rest = null; wakeSound(); gStart(curOf()); drawLog(1); },
+  gSound() { store.set('voice', guideOn('voice') ? 0 : 1); hush(); drawLog(); },
   discard() { if (confirm('Discard this workout? Its sets will be lost.')) { W = null; saveW(); closeLog(); } },
   setDone() {
     const c = curOf(), x = setAt(c), e = W.ex[c[0]]; if (nf(x.r) == null) { toast(`Enter the ${unitOf(e)} first.`); return; }
@@ -1162,8 +1252,8 @@ const A = {
   setEff(e) { const x = W.ex[+e.dataset.i].sets[+e.dataset.j], v = +e.dataset.v; x.rpe = nf(x.rpe) === v ? '' : String(v); drawLog(); },
   startHold() { const c = curOf(), x = setAt(c), t = nf(x.r); if (!t) { toast('Enter the seconds first.'); return; } wakeSound(); if (document.activeElement) document.activeElement.blur(); hold = { i: c[0], j: c[1], secs: t, side: 1, sides: isBoth(W.ex[c[0]]) ? 2 : 1 }; phase('ready', 5); W.cur = c; drawLog(1); },
   stopHold() { const h = hold; hold = null; if (h.k === 'go') setAt([h.i, h.j]).r = String(Math.max(1, Math.round(h.secs - (h.end - Date.now()) / 1000))); drawLog(-1); },
-  seeAll() { hold = null; W.all = true; drawLog(); $('#log').scrollTop = 0; }, seeOne() { W.all = false; if (W.rest && W.rest.over) endRest(); drawLog(); $('#log').scrollTop = 0; },
-  goEx(e) { const i = +e.dataset.i, j = W.ex[i].sets.findIndex(x => !x.done); W.all = false; look([i, j < 0 ? W.ex[i].sets.length - 1 : j]); drawLog(1); },
+  seeAll() { hold = null; gPause(); W.all = true; drawLog(); $('#log').scrollTop = 0; }, seeOne() { W.all = false; if (W.rest && W.rest.over) endRest(); drawLog(); $('#log').scrollTop = 0; },
+  goEx(e) { const i = +e.dataset.i, j = W.ex[i].sets.findIndex(x => !x.done); W.all = false; if (W.guide) { gStart([i, j < 0 ? 0 : j]); drawLog(1); return; } look([i, j < 0 ? W.ex[i].sets.length - 1 : j]); drawLog(1); },
   addSet(e) { const i = +e.dataset.i, s = W.ex[i].sets, l = s[s.length - 1]; s.push({ w: l ? l.w : '', r: '', g: l ? l.g : null, rpe: '', done: false, warm: false }); settle(i); },
   addWarm(e) { const i = +e.dataset.i, x = W.ex[i], k = x.sets.filter(q => q.warm).length, st = stepOf(x, 'w'), w = nf((x.sets.find(q => !q.warm) || {}).w); x.sets.splice(k, 0, { w: w && !isBW(x.name) ? String(Math.max(st, Math.round(w * (k ? .75 : .5) / st) * st)) : '', r: '', g: 5, rpe: '', done: false, warm: true }); settle(i); },
   restAdj(e) { if (W.rest) { W.rest.end = Math.max(Date.now() + 1000, W.rest.end + +e.dataset.v * 1000); W.rest.total = Math.max(W.rest.total, (W.rest.end - Date.now()) / 1000); clocks(); saveW(); } }, restEnd() { endRest(); drawLog(1); },
@@ -1224,14 +1314,14 @@ const F = {
     const q = quickOf(f.dataset.id), mins = nf(f.mins.value), date = f.date.value, going = W; if (!q) return;
     if (!mins || mins <= 0) { toast('Enter how many minutes it took.'); return; } if (!finRpe) { toast('Rate how hard it was. Your load depends on it.'); return; }
     if (!date || date > today()) { toast('Pick today or an earlier date.'); return; }
-    W = quickW(q); W.date = date; W.start = ''; W.ex.forEach(e => e.sets.forEach(x => { x.r = x.g != null ? String(x.g) : ''; x.done = nf(x.r) != null; }));
+    W = quickW(q.type === 'Yoga' ? atLevel(q, qLvl) : q); if (q.type === 'Yoga') W.level = qLvl; W.date = date; W.start = ''; W.ex.forEach(e => e.sets.forEach(x => { x.r = x.g != null ? String(x.g) : ''; x.done = nf(x.r) != null; }));
     F.finish(f); W = going; saveW(); render();
   },
   finish(f) {
     const mins = nf(f.mins.value); if (!mins || mins <= 0) { toast('Enter how many minutes it took.'); return; }
     if (!finRpe) { toast('Rate how hard it was. Your load depends on it.'); return; }
     const sets = []; W.ex.forEach(e => { let n = 0; e.sets.forEach(x => { if (!x.done) return; const o = { log_id: W.log_id, date: W.date, exercise: e.name, set_no: ++n, set_type: x.warm ? 'warmup' : 'work' }, v = nf(x.r); if (e.tr === 'time') o.duration_s = v; else if (e.tr === 'distance') o.distance_m = v; else o.reps = v; if (e.tr !== 'reps' && nf(x.w) != null) o.weight_kg = nf(x.w); if (nf(x.rpe)) o.rpe = nf(x.rpe); sets.push(o); }); });
-    const session = { log_id: W.log_id, plan_session_id: W.plan_session_id, date: W.date, start_time: W.start, workout: W.workout, type: W.type, source: 'app', status: 'done', duration_min: mins, rpe: finRpe, notes: f.notes.value.trim() };
+    const session = { log_id: W.log_id, plan_session_id: W.plan_session_id, date: W.date, start_time: W.start, workout: W.workout, type: W.type, source: 'app', status: 'done', duration_min: mins, rpe: finRpe, notes: [W.level ? `Level ${W.level}.` : '', f.notes.value.trim()].filter(Boolean).join(' ') };
     const best = newBests(sets), exs = W.ex.map(e => ({ name: e.name, plan: e.plan || {} })), kg = sets.reduce((a, x) => a + (x.weight_kg || 0) * (x.reps || 0), 0); W = null; const p = queue('saveSession', { session, sets }); savePain(painEntries(session.date, 'during', session.log_id)); saveW(); close(); closeLog(); wellDone(session, sets, kg, best, exs.map(e => ({ n: e.name, a: advice(e.name, e.plan) })).filter(x => x.a && x.a.k === 'up' && sets.some(s => s.exercise === x.n))); p.then(ok => toast(ok ? 'Workout saved to your sheet' : 'Saved on this phone. It uploads when you are back online.'));
   }
 };
@@ -1242,6 +1332,7 @@ document.addEventListener('input', e => { const t = e.target; if (t.dataset.f &&
 document.addEventListener('change', e => { const t = e.target; if (t.dataset.change === 'lift' && t.value) { liftName = t.value; render(); } if (t.dataset.change === 'metric') $('#gwho').innerHTML = goalWho(t.value, ''); if (t.dataset.change === 'setMuscle') { setMuscle = t.value; store.set('setMuscle', setMuscle); render(); } if (t.dataset.change === 'rest' && nf(t.value) > 0) { W.ex[+t.dataset.i].rest = Math.min(900, nf(t.value)); saveW(); } });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-act]')) { e.preventDefault(); A[e.target.dataset.act](e.target); } });
 function hop(d) {
+  if (W.guide) { const o = order(), n = o[o.findIndex(x => same(x, curOf())) + d]; if (n) { gStart(n); drawLog(d); } return; }
   if (W.rest && !W.rest.over) {
     const p = order(), at = p.findIndex(x => same(x, restTo())); p.splice(at, 0, null); const n = p[(W.rest.hid ? p.findIndex(x => x && same(x, W.cur)) : at) + d];
     if (n === undefined) return; if (n) look(n); else { W.cur = restTo(); W.rest.hid = false; } drawLog(d); return;
@@ -1310,7 +1401,7 @@ async function autoSync() { // pick up new watch data when the app is opened, at
   store.set('lastSync', Date.now());
   try { const n = writes, d = await api('corosSync', {}); if (n !== writes) { refresh(true); return; } setState(d.state); if ($('#log').hidden && !$('#dlg').open) render(); } catch { /* shown under Connections */ }
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden || !conn || !S) return; if (W && !$('#log').hidden) { openLog(); return; } if (Date.now() - lastSeen > 6e4 && !$('#dlg').open && !coachBusy) refresh(true).then(autoSync); lastSeen = Date.now(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && W && W.guide) { gPause(); return; } if (document.hidden || !conn || !S) return; if (W && !$('#log').hidden) { openLog(); return; } if (Date.now() - lastSeen > 6e4 && !$('#dlg').open && !coachBusy) refresh(true).then(autoSync); lastSeen = Date.now(); });
 addEventListener('online', () => { if (conn && S && outbox.length) refresh(true); });
 render();
 if (conn && S) { refresh(true).then(autoSync); if (W) openLog(); }
