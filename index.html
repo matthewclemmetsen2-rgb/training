@@ -94,7 +94,7 @@ dialog::backdrop{background:rgba(8,14,26,.55)}
 html{overflow-x:clip}
 #toast{pointer-events:none}body:has(#log:not([hidden])) #toast{bottom:auto;top:calc(env(safe-area-inset-top) + 8px)}
 .lg{min-height:100%;max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;gap:12px}
-.lgt{display:grid;grid-template-columns:76px minmax(0,1fr) 76px;align-items:center}.lgt button{min-height:46px;font-weight:700;color:var(--muted);text-align:left;padding:0 6px}.lgt button:last-child{text-align:right}.lgt div{text-align:center;font-weight:700;font-size:17px;line-height:1.2}.lgt span{display:block;font-variant-numeric:tabular-nums;font-size:15px;color:var(--muted)}
+.lgt{display:grid;grid-template-columns:82px minmax(0,1fr) 82px;align-items:center}.lgt button{min-height:46px;font-weight:700;color:var(--muted);text-align:left;padding:0 6px}.lgt button:last-child{text-align:right}.lgt div{text-align:center;font-weight:700;font-size:17px;line-height:1.2}.lgt .pz{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 14px;text-align:center;color:var(--ink);background:var(--surface);border-radius:99px;margin-top:4px;font-size:15px}.lgt .pz #el{color:inherit}.lgt .pz svg{width:13px;height:13px;fill:currentColor}.lgt span{display:block;font-variant-numeric:tabular-nums;font-size:15px;color:var(--muted)}
 .seg2{display:flex;gap:4px}.seg2 i{flex:1;height:8px;border-radius:4px;background:var(--sunk);overflow:hidden}.seg2 b{display:block;height:100%;border-radius:4px;background:var(--good)}.seg2 .on{box-shadow:0 0 0 2px var(--blue)}
 .cd{flex:1 0 auto;border-radius:30px;padding:14px 18px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;background:#2B45E8;color:#FFF;--k:#1C2FB0;touch-action:pan-y}
 .cd.rs{background:#0A7A48;--k:#065A34}.cd.was{background:#1D2342;--k:#343C66}
@@ -103,8 +103,8 @@ html{overflow-x:clip}
 .how{display:block;width:100%;text-align:left;margin-top:6px;font-size:16px;line-height:1.38;min-height:44px}.how span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.how[aria-expanded=true] span{display:block}.how u{font-weight:700}
 .cd .lim{background:var(--k);border-radius:14px;padding:9px 13px;font-weight:700;font-size:15px;margin-top:8px}
 .dial{display:grid;grid-template-columns:66px minmax(0,1fr) 66px;align-items:center;gap:6px}.dial>button,.pair button{height:66px;border-radius:22px;background:var(--k);font:700 32px/1 var(--round);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.dial label{display:block;text-align:center;font-weight:700;font-size:16px}.dial input{display:block;border:0;background:none;color:inherit;padding:0;min-height:0;height:62px;text-align:center;font:800 62px/62px var(--round);letter-spacing:-.04em;font-variant-numeric:tabular-nums;touch-action:none;border-radius:14px}.dial input::placeholder{color:#FFF;opacity:.75}.dial input:focus-visible{outline-color:#FFD43A}
-.cd .lt{text-align:center;font-size:16px}.cd .use{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF;color:#11152B;border-radius:18px;padding:6px 6px 6px 16px;font-weight:700;font-size:17px}.cd .use button{min-height:46px;border-radius:14px;padding:0 16px;background:#11152B;color:#FFF;font-weight:700}
+.dial label{display:block;text-align:center;font-weight:700;font-size:16px}.dial input{display:block;border:0;background:none;color:inherit;padding:0;min-height:0;height:62px;text-align:center;font:800 62px/62px var(--round);letter-spacing:-.04em;font-variant-numeric:tabular-nums;touch-action:pan-y;border-radius:14px}.dial input::placeholder{color:#FFF;opacity:.75}.dial input:focus-visible{outline-color:#FFD43A}
+.cd .lt{text-align:center;font-size:16px}.cd .use[hidden]{display:none}.use{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF;color:#11152B;border-radius:18px;padding:6px 6px 6px 16px;font-weight:700;font-size:17px}.cd .use button{min-height:46px;border-radius:14px;padding:0 16px;background:#11152B;color:#FFF;font-weight:700}
 .did{width:100%;min-height:68px;border-radius:22px;background:#FFD43A;color:#11152B;font:800 23px/1.2 var(--round)}.did2{width:100%;min-height:46px;font-weight:700;margin-top:4px}
 .clk{font:800 112px/.95 var(--round);letter-spacing:-.045em;font-variant-numeric:tabular-nums}.rb{height:12px;border-radius:6px;background:var(--k);overflow:hidden;margin:12px 0}.rb i{display:block;height:100%;border-radius:6px;background:#FFF}
 .rbar{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:0 18px 4px;border-radius:18px;background:#0A7A48;color:#FFF;font-weight:700;font-size:16px;overflow:hidden;box-shadow:0 0 0 4px var(--ground);text-align:right}.rbar b{font:800 22px/1 var(--round);font-variant-numeric:tabular-nums;white-space:nowrap}.rbar i{position:absolute;left:0;bottom:0;height:5px;background:#FFF}
@@ -116,13 +116,20 @@ html{overflow-x:clip}
 .swr{position:relative;overflow:hidden}.swr+.swr{border-top:1px solid var(--line)}.swb{position:absolute;right:0;top:0;bottom:0;display:flex;visibility:hidden}.swr.mv .swb,.swr.open .swb{visibility:visible}.swb button{width:88px;font-weight:700;background:var(--raise);color:var(--ink)}.swb button:last-child{background:#B3261E;color:#FFF}
 .swf{position:relative;display:flex;align-items:center;background:var(--surface);touch-action:pan-y}.swr.open .swf{transform:translateX(-176px)}.swf>button:first-child{flex:1;min-width:0;text-align:left;padding:12px 0 12px 16px;min-height:66px}.swf b{display:block;font-size:18px;line-height:1.2}.swf small{font-size:15px;color:var(--muted)}.swf .ok{color:var(--good)}.dots{width:54px;min-height:66px;font:800 22px var(--round);color:var(--muted);flex:none}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:-8px auto 10px}
+/* the strip behind the clock: iOS colours it from the page background or a bar fixed at the top, so both follow the header */
+#sky{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 4px);z-index:3;background:var(--sky,var(--ground));pointer-events:none}
+@media (max-width:620px){html,body{background:var(--sky,var(--ground))}#app{background:var(--ground);min-height:100vh;min-height:100dvh}}
+@media (min-width:621px){#sky{display:none}}
+#mini{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));max-width:604px;margin:0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:6px 16px;border-radius:18px;background:#2B45E8;color:#FFF;text-align:left;box-shadow:0 0 0 8px var(--ground)}
+#mini[hidden]{display:none}#mini.rest{background:#0A7A48}#mini.off{background:#3A4268}#mini div{min-width:0}#mini b,#mini div span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mini b{font-size:16px}#mini div span{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}#mini i{font-style:normal;font-weight:800;font-size:16px;flex:none;background:#FFF;color:#11152B;border-radius:12px;padding:9px 14px}
+body.mini #app{padding-bottom:calc(env(safe-area-inset-bottom) + 166px)}body.mini .ask{bottom:calc(130px + env(safe-area-inset-bottom))}body.mini #toast{bottom:calc(env(safe-area-inset-bottom) + 136px)}
 #pull:empty{display:none}#pull{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translate(-50%,-90px);background:var(--ink);color:var(--ground);border-radius:99px;padding:9px 18px;font-weight:700;font-size:15px;z-index:9;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){button{transition:transform .12s}.swf{transition:transform .2s ease-out}.swr.mv .swf{transition:none}}
 button:not(:disabled):active{transform:scale(.965)}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 72px);margin:0 auto;max-width:420px;background:var(--ink);color:var(--ground);border-radius:12px;padding:13px 16px;z-index:60;text-align:center;font-weight:600}
 /* activity colours: each kind of training keeps one colour across the app */
 .c-lift{--c:#2B45E8;--ci:#FFF;--cd:#1C2FB0}.c-run{--c:#FF8A33;--ci:#11152B;--cd:#FFB47D}.c-ball{--c:#0A7A48;--ci:#FFF;--cd:#065A34}.c-move{--c:#7434C6;--ci:#FFF;--cd:#55209A}.c-rehab{--c:#FFD0BA;--ci:#4A1A06;--cd:#FFE6DB}.c-out{--c:#0B7285;--ci:#FFF;--cd:#075160}.c-ink{--c:#1D2342;--ci:#FFF;--cd:#343C66}
-.hd{margin:calc(-18px - env(safe-area-inset-top)) -16px 20px;padding:calc(env(safe-area-inset-top) + 24px) 20px 24px;background:var(--c);color:var(--ci);border-radius:0 0 32px 32px}
+.hd{margin:calc(-18px - env(safe-area-inset-top)) -16px 20px;padding:calc(env(safe-area-inset-top) + 16px) 20px 24px;background:var(--c);color:var(--ci);border-radius:0 0 32px 32px}
 .hd h1{font-size:42px;line-height:1;letter-spacing:-.035em}.hd .muted{color:inherit}.hd .sub{font-size:17px;margin-bottom:10px}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.pills span{background:var(--cd);border-radius:99px;padding:7px 14px;font-weight:700;font-size:15px}
 .go{display:block;width:100%;min-height:60px;border-radius:18px;background:var(--sun);color:var(--on-sun);font:800 20px/1.2 var(--round);text-align:center}.c-run .go,.c-rehab .go{background:#11152B;color:#FFF}
@@ -164,8 +171,10 @@ svg.ch{display:block;width:100%;height:auto;overflow:visible}svg.ch text{font:50
 </style>
 </head>
 <body>
+<div id="sky" aria-hidden="true"></div>
 <main id="app"></main>
 <nav id="nav" hidden aria-label="Main"><div></div></nav>
+<button id="mini" data-act="resume" hidden><div><b></b><span></span></div><i>Open</i></button>
 <div id="log" hidden></div>
 <div id="pull" aria-hidden="true"></div>
 <dialog id="dlg"><div class="sheet"></div></dialog>
@@ -362,10 +371,23 @@ function render() {
   const banner = bad ? `<div class="note bad">Something could not be saved: ${esc(bad.error)} It is still on this phone. <button class="btn plain sm" data-act="retry">Try again</button></div>`
     : outbox.length ? `<div class="note">${plural(outbox.length, 'entry').replace('entrys', 'entries')} waiting to upload. Nothing is lost. <button class="btn plain sm" data-act="retry">Upload now</button></div>`
     : err ? `<div class="note">${esc(err)} Showing what was last loaded. <button class="btn plain sm" data-act="retry">Try again</button></div>` : '';
+  mini();
   const page = ({ today: viewToday, plan: viewPlan, progress: viewProgress, coach: viewCoach, more: viewMore })[tab]();
   $('#app').innerHTML = page.includes('<!--note-->') ? page.replace('<!--note-->', () => banner) : banner + page;
   if (tab === 'coach') { const b = $('#askbox'); b.value = held; if (focus) b.focus(); }
 }
+
+/* ---------- colour behind the clock ---------- */
+let skyNow = '';
+function sky() {
+  const root = document.documentElement, ground = getComputedStyle(root).getPropertyValue('--ground').trim(), hd = $('#app > .hd');
+  let c = $('#log').hidden && hd && hd.getBoundingClientRect().bottom > 8 ? getComputedStyle(hd).backgroundColor : ground;
+  if ($('#dlg') && $('#dlg').open) { const p = document.createElement('i'); p.style.color = c; root.append(p); const v = getComputedStyle(p).color.match(/[\d.]+/g).map(Number); p.remove(); c = `rgb(${[8, 14, 26].map((d, i) => Math.round(v[i] * .45 + d * .55)).join(',')})`; }
+  if (c === skyNow) return; skyNow = c; root.style.setProperty('--sky', c);
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = c);
+}
+addEventListener('scroll', sky, { passive: true }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => sky());
+new MutationObserver(sky).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'hidden'] });
 
 /* ---------- connect ---------- */
 function viewConnect() {
@@ -416,7 +438,7 @@ function viewToday() {
   const rate = S.sessions.filter(s => s.date >= add(t, -4) && s.date <= t && needsRating(s)).slice(-3).reverse();
   const todo = list.filter(s => !s.log), first = todo[0], logged = [...list.filter(s => s.log).map(s => s.log), ...extra], day = `<p class="sub">${fmt(t, { weekday: 'long', day: 'numeric', month: 'long' })}${busy ? ', updating' : ''}</p>`;
   let top, body = '';
-  if (W) top = `<div class="hd c-lift">${day}<h1>${esc(W.workout)}</h1><div class="pills"><span>In progress</span><span>${plural(W.ex.reduce((n, e) => n + e.sets.filter(x => x.done).length, 0), 'set')} done</span></div><button class="go" data-act="resume">Carry on</button></div>`;
+  if (W) top = `<div class="hd c-lift">${day}<h1>${esc(W.workout)}</h1><div class="pills"><span>${W.paused ? 'Paused' : 'In progress'}</span><span>${plural(W.ex.reduce((n, e) => n + e.sets.filter(x => x.done).length, 0), 'set')} done</span></div><button class="go" data-act="resume">Carry on</button></div>`;
   else if (first) {
     const lift = isLift(first), m = minutesOf(first), k = kind(first.type, first.items);
     top = `<div class="hd c-${k}">${day}<h1>${esc(first.workout)}</h1><div class="pills">${lift ? `<span>${esc(sortOf(first.type, first.items.map(i => i.exercise), first.items))}</span><span>${plural(first.items.length, 'exercise')}</span>` : `<span>${esc(first.type)}</span>`}${m ? `<span>About ${m} min</span>` : ''}</div>
@@ -933,7 +955,7 @@ function nextLevel(q) {
   const l = lvlOf(s), e = +s.rpe || 0; if (!e) return { l, t: `Last time was level ${l}.` };
   return e <= 6 && l < 4 ? { l: l + 1, t: `Last time was level ${l} at effort ${n1(e)}. Ready to hold for longer.` } : e >= 9 && l > 1 ? { l: l - 1, t: `Last time was level ${l} at effort ${n1(e)}. Ease back a little.` } : { l, t: `Last time was level ${l} at effort ${n1(e)}. Stay here for now.` };
 }
-const quickW = q => { const d = new Date(); return { log_id: uid('l_'), plan_session_id: '', workout: q.workout, type: q.type, date: today(), start: d.toTimeString().slice(0, 5), t0: Date.now(), notes: '', ex: q.items.map(i => newEx(i.exercise, i)) }; };
+const quickW = q => { const d = new Date(); return { log_id: uid('l_'), plan_session_id: '', workout: q.workout, type: q.type, date: today(), start: d.toTimeString().slice(0, 5), t0: Date.now(), paused: null, notes: '', ex: q.items.map(i => newEx(i.exercise, i)) }; };
 function quickLog(n) {
   let q = quickOf(n); if (!q) return; if (q.type === 'Yoga') q = atLevel(q, qLvl); finRpe = null; pains = {};
   sheet('Log ' + q.workout, `<form data-form="quick" data-id="${esc(q.workout)}" class="stack"><p class="muted" style="margin-top:-6px">This logs every set as planned.</p><div class="row"><label class="field grow"><span>Date</span><input type="date" name="date" max="${today()}" value="${today()}" required></label><label class="field grow"><span>Minutes</span><input name="mins" inputmode="decimal" value="${(kind(q.type) === 'move' ? guideMins(q.items) : minutesOf(q)) || 5}" required></label></div><div><p class="small" style="font-weight:600;margin-bottom:6px">How hard was it?</p><div id="frpe">${scale(10, null, 'frpe', '', ['Very easy', 'Everything I had'])}</div></div>${painAsk()}<label class="field"><span>Notes</span><textarea name="notes" placeholder="Anything the coach should know"></textarea></label><button class="btn wide">Save workout</button></form>`);
@@ -954,8 +976,35 @@ function sheet(title, html) { const d = $('#dlg'); L = null; det = null; $('.she
 const close = () => { const d = $('#dlg'); L = null; det = null; if (d.open) d.close(); };
 
 /* ---------- workout logger ---------- */
-let hold = null, wake = null, ac = null, hinted = false;
-const saveW = () => store.set('draft', W);
+let hold = W && W.paused && W.hold || null, wake = null, ac = null, hinted = false;
+const saveW = () => { if (W) W.hold = W.paused ? hold : null; store.set('draft', W); };
+/** Seconds of workout so far. Paused time does not count. */
+const gone = () => Math.max(0, ((W.paused || Date.now()) - W.t0) / 1000);
+/** Stops every clock in the workout: the total, a rest, a hold and the guide. */
+function pauseWork() {
+  if (!W || W.paused) return; const now = Date.now(); if (hold) hold.left = Math.max(0, (hold.end - now) / 1000); gPause(); W.paused = now; saveW();
+}
+/** Starts the total and any rest again, from where they stopped. */
+function unpause() { if (!W || !W.paused) return; const d = Date.now() - W.paused; W.t0 += d; if (W.rest) W.rest.end += d; W.paused = null; }
+/** Seconds left of the hold on this side. */
+const holdLeft = h => h.k === 'go' ? W.paused ? h.left : Math.max(0, (h.end - Date.now()) / 1000) : h.rem || 0;
+function carryOnWork() {
+  if (W.guide) { gPlay(); drawLog(); return; }
+  wakeSound(); if (hold) { const left = hold.left; if (hold.k === 'go') hold.rem = left; unpause(); phase(hold.k === 'change' ? 'change' : 'ready', 5); } else unpause();
+  drawLog(1);
+}
+function pauseCard(c) {
+  const q = hold ? [hold.i, hold.j] : W.rest ? restTo() : c, e = q && W.ex[q[0]], n = hold && Math.ceil(holdLeft(hold) || hold.secs), left = W.rest && !W.rest.over && !hold ? Math.max(0, (W.rest.end - W.paused) / 1000) : 0;
+  return `<div class="cd was"><div><div class="cdt"><span>Paused</span></div><h1>${e ? esc(e.name) : 'All sets done'}</h1><p class="aim">${e ? setLabel(e, q[1]) : ''}${hold ? `, ${n} seconds left${hold.sides > 1 ? ` on side ${hold.side}` : ''}` : left ? `, after ${clock(Math.ceil(left))} more rest` : ''}</p><p class="say" style="margin-top:10px">Your place is saved. You can use the rest of the app, or close it and come back later.</p></div>
+  <div><button class="did" data-act="goOn">Carry on</button>${hold ? '<button class="did2" data-act="stopHold">Stop this hold early</button>' : ''}<button class="did2" data-act="finish">Finish workout</button></div></div>`;
+}
+/** The bar that leads back to a workout from any page. */
+function mini() {
+  const m = $('#mini'), on = !!(W && conn && S && $('#log').hidden); m.hidden = !on; document.body.classList.toggle('mini', on); if (!on) return;
+  const c = curOf(), rest = W.rest && !W.paused && !W.guide, over = rest && (W.rest.over || W.rest.end <= Date.now()), at = c && `${setLabel(W.ex[c[0]], c[1])}, ${W.ex[c[0]].name}`;
+  const t = W.paused ? 'Paused at ' + clock(gone()) : over ? 'Rest over. Next set' : rest ? 'Rest ' + clock(Math.ceil((W.rest.end - Date.now()) / 1000)) : at || 'All sets done', k = W.paused ? 'off' : rest ? 'rest' : '';
+  const b = $('b', m), n = $('span', m); if (m.className !== k) m.className = k; if (b.textContent !== W.workout) b.textContent = W.workout; if (n.textContent !== t) n.textContent = t;
+}
 const trackOf = name => (exOf(name) || {}).tracking || 'weight_reps';
 const daysBetween = (a, b) => Math.round((dt(b) - dt(a)) / 864e5);
 /** Work sets for one exercise, newest day first. */
@@ -1000,11 +1049,11 @@ function startWorkout(id) {
   if (s) guideFrom(); saveW(); close(); openLog();
 }
 function openLog() {
-  $('#log').hidden = false; document.body.style.overflow = 'hidden'; if (W.rest && W.rest.end < Date.now()) { if (W.rest.hid) W.rest.over = true; else endRest(); } drawLog(); $('#log').scrollTop = 0;
-  if (!store.get('swipeHint') && !W.all && !W.guide) { store.set('swipeHint', 1); toast('Swipe sideways to see other sets. Slide a number up or down to change it.', 7000); }
+  $('#log').hidden = false; document.body.style.overflow = 'hidden'; if (W.rest && !W.paused && W.rest.end < Date.now()) { if (W.rest.hid) W.rest.over = true; else endRest(); } drawLog(); $('#log').scrollTop = 0;
+  if (!store.get('swipeHint') && !W.all && !W.guide) { store.set('swipeHint', 1); toast('Swipe sideways to see other sets. To change a number, hold it, then slide up or down.', 7000); }
   if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => wake = w).catch(() => {});
 }
-function closeLog() { $('#log').hidden = true; hold = null; gPause(); document.body.style.overflow = ''; if (wake) { wake.release().catch(() => {}); wake = null; } render(); }
+function closeLog() { if (!W) hold = null; if (hold || (gd && !gd.paused)) pauseWork(); if (!W) gPause(); $('#log').hidden = true; document.body.style.overflow = ''; if (wake) { wake.release().catch(() => {}); wake = null; } render(); }
 /* ---------- guided player: a voice and a figure, hands free ---------- */
 let gd = null; const guideOn = k => store.get(k) !== 0;
 const canGuide = () => W && kind(W.type) === 'move' && W.ex.length;
@@ -1032,12 +1081,12 @@ function cueTimes(mid, secs) {
 }
 function gStart(c, first) {
   const e = W.ex[c[0]], x = setAt(c), w = gWork(e, x), say = e.say || e.notes, parts = sayParts(say), again = c[1] > 0;
-  prefill(c); W.cur = c; W.rest = null; W.ask = []; audioMode();
+  unpause(); prefill(c); W.cur = c; W.rest = null; W.ask = []; audioMode();
   const t = again ? `${e.name} again.` : `${first ? W.workout + '. ' : ''}${e.name}. ${parts[0] || ''}${w.sides > 1 ? ' Right side first.' : ''}`;
   gd = { c, w, side: 1, mid: cueTimes(parts.slice(1), w.secs), text: again ? 'Once more.' : parts[0] || '' }; gPhase('ready', Math.max(again ? 6 : e.rest < 45 ? e.rest : 8, talk(t))); speak(t);
 }
 function gPause() { if (!gd || gd.paused) return; gd.left = Math.max(1, (gd.end - Date.now()) / 1000); gd.paused = true; hush(); }
-function gPlay() { wakeSound(); if (!gd) { gStart(curOf(), !W.ex.some(e => e.sets.some(x => x.done))); return; } gd.end = Date.now() + gd.left * 1000; gd.paused = false; audioMode(); if (gd.k === 'ready') speak(gd.text); }
+function gPlay() { unpause(); wakeSound(); if (!gd) { gStart(curOf(), !W.ex.some(e => e.sets.some(x => x.done))); return; } gd.end = Date.now() + gd.left * 1000; gd.paused = false; audioMode(); if (gd.k === 'ready') speak(gd.text); }
 function gBeat(now) {
   if (!gd || gd.paused) return;
   if (now < gd.end) { const cue = gd.k === 'go' && gd.mid[gd.said]; if (cue && gd.total - (gd.end - now) / 1000 >= cue.at) { gd.said++; gd.text = cue.t; speak(cue.t); const n = $('#gsay'); if (n) n.textContent = cue.t; } return; }
@@ -1084,7 +1133,7 @@ function prefill(c) {
   const e = W.ex[c[0]], x = setAt(c); if (x.done || x.r !== '') return;
   const no = e.sets.slice(0, c[1]).filter(q => !q.warm).length, p = x.warm ? null : lastSets(e.name)[no], n = (e.hint.match(/\d+/g) || []).map(Number), lo = n[0], hi = n[n.length - 1];
   const b4 = e.sets.slice(0, c[1]).filter(q => q.done && !q.warm).pop();
-  if (b4 && !x.warm && b4.w === x.w) { x.r = b4.r; return; }
+  if (b4 && !x.warm && b4.w === x.w && !(e.tr === 'time' && x.g != null && nf(b4.r) < x.g)) { x.r = b4.r; return; }
   x.r = p && e.tr !== 'time' && e.tr !== 'distance' && p.reps >= lo && p.reps <= hi && (p.weight_kg || 0) === (nf(x.w) || 0) ? String(p.reps) : x.g != null ? String(x.g) : '';
 }
 const isBoth = e => /side|leg/i.test(e.hint) || /per (leg|side)/i.test(e.notes);
@@ -1107,16 +1156,18 @@ function drawLog(slide) {
   if (!W.ex.length) W.all = true;
   if (W.all) body = listAll(c);
   else if (W.guide && c) body = guideCard(c);
+  else if (W.paused && !W.guide) body = pauseCard(c);
   else if (hold) body = holdCard();
   else if (W.rest && !W.rest.hid && c) body = `<div class="cd rs"><div><div class="cdt"><span>Rest</span><button data-act="untick">Undo set</button></div><div class="clk" id="ct"></div><div class="rb"><i id="cb"></i></div><div class="pair"><button data-act="restAdj" data-v="-15">−15 s</button><button data-act="restAdj" data-v="15">+15 s</button></div></div>${effort(W.ask || [])}<button class="did" data-act="restEnd">Start next set</button></div>${strip(c, 'Next, ' + setLabel(W.ex[c[0]], c[1]).toLowerCase(), briefly(c), 1)}`;
   else if (!c || (!left && !W.cur)) body = `<div class="cd rs"><div><div class="cdt"><span>${plural(all.length, 'set')} done</span></div><h1>That's everything</h1></div>${effort(W.ask || [])}<div><button class="did" data-act="finish">Finish workout</button><button class="did2" data-act="seeAll">Add another exercise</button></div></div>${strip(null, 'Need to change something?', 'Go back through your sets')}`;
   else body = setCard(c);
-  el.innerHTML = `<div class="lg"><div class="lgt"><button data-act="hideLog">Hide</button><div>${esc(W.workout)}<span id="el">${clock((Date.now() - W.t0) / 1000)}</span></div><button data-act="${W.all ? 'seeOne' : 'seeAll'}">${W.all ? W.ex.length ? 'Back' : '' : 'See all'}</button></div>
+  el.innerHTML = `<div class="lg"><div class="lgt"><button data-act="hideLog">Minimise</button><div>${esc(W.workout)}${W.guide || (W.paused && !W.all) || !left ? `<span id="el">${clock(gone())}</span>` : `<button class="pz" data-act="pauseGo" aria-label="${W.paused ? 'Carry on' : 'Pause'} workout"><svg viewBox="0 0 24 24" aria-hidden="true">${W.paused ? '<path d="M6 3l15 9-15 9z"/>' : '<path d="M4 3h6v18H4zM14 3h6v18h-6z"/>'}</svg>${W.paused ? 'Carry on' : 'Pause'}<span id="el">${clock(gone())}</span></button>`}</div><button data-act="${W.all ? 'seeOne' : 'seeAll'}">${W.all ? W.ex.length ? 'Back' : '' : 'See all'}</button></div>
   <div class="seg2" role="img" aria-label="${all.length - left} of ${all.length} sets done">${W.ex.map((e, i) => `<i class="${c && c[0] === i && !W.all ? 'on' : ''}"><b style="width:${e.sets.filter(x => x.done).length / e.sets.length * 100}%"></b></i>`).join('')}</div>${peeking() && !hold ? restBar() : ''}${body}</div>`;
   el.scrollTop = slide ? 0 : y; clocks(); saveW(); moveFigs();
   if (slide && calm()) { const k = $('.cd', el); if (k) k.animate([{ transform: `translateX(${slide * 60}px)`, opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'ease-out' }); }
 }
 const calm = () => matchMedia('(prefers-reduced-motion:no-preference)').matches;
+const offPlan = x => !x.done && x.g != null && nf(x.r) !== x.g;
 function setCard(c) {
   prefill(c); const [i, j] = c, e = W.ex[i], x = e.sets[j], kg = e.tr !== 'reps', u = unitOf(e), both = isBoth(e), n = nextOpen(c), timed = e.tr === 'time';
   const no = e.sets.slice(0, j).filter(q => !q.warm).length, p = x.warm ? null : lastSets(e.name)[no], inj = e.rehab && injOf(e.rehab), up = e.tip && e.tip.k === 'up' && !x.done && !x.warm && nf(x.w) !== e.tip.up;
@@ -1124,7 +1175,7 @@ function setCard(c) {
   const dial = (f, label, val, ph) => `<div class="dial"><button data-act="bump" data-f="${f}" data-v="-1" aria-label="Less ${label}">−</button><label><input inputmode="decimal" data-f="${f}" data-i="${i}" data-j="${j}" value="${esc(val)}" placeholder="${ph}" autocomplete="off">${label}</label><button data-act="bump" data-f="${f}" data-v="1" aria-label="More ${label}">+</button></div>`;
   return `<div class="cd ${x.done ? 'was' : ''}"><div><div class="cdt"><span>${setLabel(e, j)}${x.done ? ', done' : ''}</span><button data-act="exMenu" data-i="${i}">Options</button></div><h1 class="${e.name.length > 26 ? 'long' : ''}">${esc(e.name)}</h1>${e.hint ? `<p class="aim">Aim for ${esc(e.hint.replace(/(\d)s\b/, '$1 seconds').replace('/side', ' each side'))}${/^[\d\s-]+$/.test(e.hint) ? ' ' + u : ''}${both && !/side|leg/i.test(e.hint) ? ' each side' : ''}</p>` : ''}
   ${e.rehab ? `<p class="lim">Rehab${inj ? ' for ' + esc(inj.name) : ''}. Keep pain at ${inj?.pain_limit ?? 5} or below.</p>` : ''}${more ? `<button class="how" data-act="how" aria-expanded="${!!W.how}"><span>${esc(more)}</span>${more.length > 84 ? `<u>${W.how ? 'Show less' : 'Show more'}</u>` : ''}</button>` : ''}</div>
-  ${kg && !timed ? '' : figSvg((exOf(e.name) || {}).figure, 'sm')}<div class="stack">${up ? `<div class="use"><span>${esc(e.tip.t)}</span><button data-act="useTip" data-i="${i}">Use it</button></div>` : ''}${kg && (!timed || nf(x.w)) ? dial('w', bw ? 'kg added' : nf(x.w) == null ? 'kg, tap to type' : 'kg', x.w, bw ? '0' : '–') : ''}${dial('r', both && u === 'reps' ? 'reps each side' : both ? u + ' each side' : u, x.r, '–')}${p || today1 ? `<p class="lt">${[today1 && 'Today: ' + esc(today1), p && 'Last time: ' + esc(setText(p).replace(/^× (\d+)$/, '$1 reps'))].filter(Boolean).join('<br>')}</p>` : ''}</div>
+  ${kg && !timed ? '' : figSvg((exOf(e.name) || {}).figure, 'sm')}<div class="stack">${up ? `<div class="use"><span>${esc(e.tip.t)}</span><button data-act="useTip" data-i="${i}">Use it</button></div>` : ''}${kg && (!timed || nf(x.w)) ? dial('w', bw ? 'kg added' : nf(x.w) == null ? 'kg, tap to type' : 'kg', x.w, bw ? '0' : '–') : ''}${dial('r', both && u === 'reps' ? 'reps each side' : both ? u + ' each side' : u, x.r, '–')}${timed && !x.warm ? `<div class="use" id="off"${offPlan(x) ? '' : ' hidden'}><span>${x.cut ? 'Stopped early. ' : ''}Planned: ${x.g} seconds</span><button data-act="usePlan">Use ${x.g}</button></div>` : ''}${p || today1 ? `<p class="lt">${[today1 && 'Today: ' + esc(today1), p && 'Last time: ' + esc(setText(p).replace(/^× (\d+)$/, '$1 reps'))].filter(Boolean).join('<br>')}</p>` : ''}</div>
   ${x.done ? effort([c], 1) + `<div><button class="did" data-act="carryOn">Carry on</button><button class="did2" data-act="untick" data-i="${i}" data-j="${j}">Mark as not done</button></div>` : timed ? `<div><button class="did" data-act="startHold">Start timer</button><button class="did2" data-act="setDone">Already done it</button></div>` : '<button class="did" data-act="setDone">Set done</button>'}${canGuide() && !x.done ? '<button class="did2" style="margin-top:-8px" data-act="gGuide">Guide me through it</button>' : ''}</div>
   ${x.done ? strip(c, n ? 'Still to do' : 'Every set is done', n ? briefly(n) : 'Carry on to finish') : strip(c, !n ? 'Last set' : straight(c, n) ? 'Superset: go straight to' : `Then rest for ${clock(restFor(c))}`, n ? n[0] === c[0] ? setLabel(W.ex[n[0]], n[1]) : briefly(n) : 'Then finish the workout')}`;
 }
@@ -1133,19 +1184,24 @@ function listAll(c) {
   ${W.ex.length ? '<p class="small muted">Tap an exercise to do it now. Swipe it left to swap or remove it.</p>' : '<p class="muted">Add your first exercise to get going.</p>'}<div class="stack"><button class="btn soft wide" data-act="addEx">Add exercise</button><button class="btn plain wide" style="color:var(--bad)" data-act="discard">Discard workout</button></div>${W.ex.length ? '<div class="fin"><button class="did" data-act="finish">Finish workout</button></div>' : ''}`;
 }
 function holdCard() {
-  const e = W.ex[hold.i]; return `<div class="cd ${hold.k === 'go' ? '' : 'rs'}"><div><div class="cdt"><span>${setLabel(e, hold.j)}${hold.sides > 1 ? `, side ${hold.side}` : ''}</span></div><h1>${esc(e.name)}</h1></div><div><p class="aim">${{ ready: 'Get ready', go: 'Hold', change: 'Switch sides' }[hold.k]}</p><div class="clk" id="ct"></div><div class="rb"><i id="cb"></i></div></div><button class="did" data-act="stopHold">Stop</button></div>`;
+  const e = W.ex[hold.i]; return `<div class="cd ${hold.k === 'go' ? '' : 'rs'}"><div><div class="cdt"><span>${setLabel(e, hold.j)}${hold.sides > 1 ? `, side ${hold.side}` : ''}</span></div><h1>${esc(e.name)}</h1></div><div><p class="aim">${{ ready: 'Get ready', go: 'Hold', change: 'Switch sides' }[hold.k]}</p><div class="clk" id="ct"></div><div class="rb"><i id="cb"></i></div></div><div><button class="did" data-act="pauseGo">Pause</button><button class="did2" data-act="stopHold">Stop early</button></div></div>`;
 }
 /** Moves the clocks on without redrawing the screen. */
 function clocks() {
-  const g = W && W.guide, t = g ? gd && !gd.paused && gd : hold || W.rest, a = $('#ct'); if (!t || !a) return; const left = Math.max(0, (t.end - Date.now()) / 1000);
+  const g = W && W.guide, t = g ? gd && !gd.paused && gd : hold || W.rest, a = $('#ct'); if (!t || !a) return; const left = Math.max(0, (t.end - (!g && W.paused || Date.now())) / 1000);
   a.textContent = g ? clock(Math.ceil(left)) : hold ? Math.ceil(left) : peeking() ? W.rest.over ? 'Rest over' : 'Rest ' + clock(Math.ceil(left)) : clock(Math.ceil(left)); $('#cb').style.width = Math.min(100, left / t.total * 100) + '%';
 }
 function phase(k, secs) { hold.k = k; hold.total = secs; hold.end = Date.now() + secs * 1000; }
 function beat() {
-  if (!W || $('#log').hidden) return; const e = $('#el'), now = Date.now(); if (e) e.textContent = clock((now - W.t0) / 1000);
+  if (!W) return; const e = $('#el'), now = Date.now();
+  if ($('#log').hidden) {
+    if (W.rest && !W.paused && !W.rest.rung && now >= W.rest.end) { W.rest.rung = 1; if (now - W.rest.end < 5000) { beep(); if (navigator.vibrate) navigator.vibrate(300); toast('Rest over. Tap the green bar for your next set.'); } }
+    mini(); return;
+  }
+  if (e) e.textContent = clock(gone()); if (W.paused && !W.guide) return;
   if (W.guide) { if (!W.all) { gBeat(now); clocks(); } return; }
   if (hold && now >= hold.end) {
-    if (hold.k !== 'go') { phase('go', hold.secs); beep(1); drawLog(); }
+    if (hold.k !== 'go') { phase('go', hold.rem || hold.secs); hold.total = hold.secs; hold.rem = 0; beep(1); drawLog(); }
     else if (hold.side < hold.sides) { hold.side++; phase('change', 6); beep(2); drawLog(); }
     else { const c = [hold.i, hold.j]; hold = null; beep(); W.cur = c; A.setDone(); }
   } else if (!hold && W.rest && !W.rest.over && now >= W.rest.end) {
@@ -1158,13 +1214,13 @@ function beat() {
 }
 const wakeSound = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} };
 /** Changes a number and carries a new weight over to the sets still to come. */
-function setField(c, f, v) { const e = W.ex[c[0]], x = setAt(c); x[f] = v; if (f === 'w') e.sets.forEach((q, k) => { if (k > c[1] && !q.done && q.warm === x.warm) q.w = v; }); saveW(); }
+function setField(c, f, v) { const e = W.ex[c[0]], x = setAt(c); x[f] = v; if (f === 'w') e.sets.forEach((q, k) => { if (k > c[1] && !q.done && q.warm === x.warm) q.w = v; }); const o = $('#off'); if (o && same(c, curOf())) o.hidden = !offPlan(x); saveW(); }
 function bump(f, d) {
   const c = curOf(), e = W.ex[c[0]], x = setAt(c), st = stepOf(e, f), v = Math.max(0, Math.round(((nf(x[f]) || 0) + d * st) * 100) / 100);
   setField(c, f, f === 'w' && !v ? '' : String(v)); const n = $(`#log input[data-f="${f}"]`); if (n) n.value = x[f];
 }
 /** After sets are added, moved or removed, go to the first one still to do in this exercise. */
-function settle(i) { W.ask = []; gd = null; const e = W.ex[i], j = e ? e.sets.findIndex(x => !x.done) : -1; W.cur = j >= 0 ? [i, j] : null; if (W.rest) { const to = nextOpen(null); if (!to) W.rest = null; else { W.rest.to = to; W.rest.hid = !!W.cur && !same(W.cur, to); if (!W.cur) W.cur = to; } } saveW(); if ($('#dlg').open) close(); drawLog(); }
+function settle(i) { W.ask = []; gd = null; hold = null; const e = W.ex[i], j = e ? e.sets.findIndex(x => !x.done) : -1; W.cur = j >= 0 ? [i, j] : null; if (W.rest) { const to = nextOpen(null); if (!to) W.rest = null; else { W.rest.to = to; W.rest.hid = !!W.cur && !same(W.cur, to); if (!W.cur) W.cur = to; } } saveW(); if ($('#dlg').open) close(); drawLog(); }
 function pickExercise(replace) {
   sheet(replace != null ? 'Swap exercise' : 'Add exercise', `<input id="exq" type="search" placeholder="Search exercises" aria-label="Search exercises" data-replace="${replace ?? ''}"><div id="exl" class="list" style="margin-top:10px"></div>`); listEx('');
 }
@@ -1192,7 +1248,7 @@ function finish() {
   const all = W.ex.flatMap(e => e.sets), done = all.filter(x => x.done).length;
   if (!done) { toast('Finish at least one set first.'); return; }
   finRpe = null; pains = {};
-  sheet('Finish workout', `<form data-form="finish" class="stack"><p>${plural(done, 'set')} done.${done < all.length ? ` ${plural(all.length - done, 'set')} not done will be left out.` : ''}</p><label class="field"><span>Minutes</span><input name="mins" inputmode="decimal" value="${Math.max(1, Math.round((Date.now() - W.t0) / 60000))}" required></label><div><p class="small" style="font-weight:600;margin-bottom:6px">How hard was the whole workout?</p><div id="frpe">${scale(10, null, 'frpe', '', ['Very easy', 'Everything I had'])}</div></div>${painAsk()}<label class="field"><span>Notes</span><textarea name="notes" placeholder="Anything the coach should know"></textarea></label><button class="btn wide">Save workout</button></form>`);
+  sheet('Finish workout', `<form data-form="finish" class="stack"><p>${plural(done, 'set')} done.${done < all.length ? ` ${plural(all.length - done, 'set')} not done will be left out.` : ''}</p><label class="field"><span>Minutes</span><input name="mins" inputmode="decimal" value="${Math.max(1, Math.round(gone() / 60))}" required></label><div><p class="small" style="font-weight:600;margin-bottom:6px">How hard was the whole workout?</p><div id="frpe">${scale(10, null, 'frpe', '', ['Very easy', 'Everything I had'])}</div></div>${painAsk()}<label class="field"><span>Notes</span><textarea name="notes" placeholder="Anything the coach should know"></textarea></label><button class="btn wide">Save workout</button></form>`);
 }
 
 /* ---------- actions ---------- */
@@ -1233,7 +1289,8 @@ const A = {
   async sync(e) { toast('First sync can take a few minutes. Keep the app open.', 6000); const d = await act(e, 'Syncing', 'corosSync', {}); if (d) { toast(d.result.message, 6000); connections(); } else refresh(true); },
   corosOff(e) { act(e, 'Disconnecting', 'corosDisconnect', {}, () => connections()); },
   disconnect() { if (outbox.length || W) { toast('Finish and upload your workout first.'); return; } if (confirm('Disconnect this phone? Your sheet is not affected.')) { ['conn', 'state', 'outbox', 'draft', 'ask', 'lastSync', 'bw', ...store.get('dets', []).map(x => 'det.' + x), 'dets'].forEach(k => store.set(k, null)); conn = S = null; err = ''; close(); render(); } },
-  hideLog: closeLog, finish, gToggle() { if (gd && !gd.paused) gPause(); else gPlay(); drawLog(); }, gSets() { gPause(); gd = null; W.guide = false; drawLog(); }, gGuide() { W.guide = true; hold = null; W.rest = null; wakeSound(); gStart(curOf()); drawLog(1); },
+  hideLog: closeLog, finish, pauseGo() { if (W.paused) { W.all = false; carryOnWork(); } else { W.all = false; pauseWork(); drawLog(); $('#log').scrollTop = 0; } }, goOn() { carryOnWork(); },
+  gToggle() { if (gd && !gd.paused) pauseWork(); else gPlay(); drawLog(); }, gSets() { gPause(); unpause(); gd = null; W.guide = false; drawLog(); }, gGuide() { unpause(); W.guide = true; hold = null; W.rest = null; wakeSound(); gStart(curOf()); drawLog(1); },
   gSound() { store.set('voice', guideOn('voice') ? 0 : 1); hush(); drawLog(); },
   discard() { if (confirm('Discard this workout? Its sets will be lost.')) { W = null; saveW(); closeLog(); } },
   setDone() {
@@ -1246,14 +1303,15 @@ const A = {
     const c = e.dataset.i ? [+e.dataset.i, +e.dataset.j] : (W.ask || []).slice(-1)[0]; if (!setAt(c)) { W.rest = null; drawLog(); return; }
     const x = setAt(c), last = same(c, (W.ask || []).slice(-1)[0]); x.done = false; x.rpe = ''; W.ask = (W.ask || []).filter(q => !same(q, c)); if (last || !peeking()) W.rest = null; W.cur = c; drawLog(-1);
   },
-  toRest() { W.all = false; if (W.rest.over) endRest(); else { W.cur = restTo(); W.rest.hid = false; } drawLog(1); $('#log').scrollTop = 0; },
+  toRest() { unpause(); W.all = false; if (W.rest.over) endRest(); else { W.cur = restTo(); W.rest.hid = false; } drawLog(1); $('#log').scrollTop = 0; },
   hop(e) { hop(+e.dataset.v); }, carryOn() { if (W.rest) { A.toRest(); return; } W.cur = nextOpen(W.cur); drawLog(1); },
   bump(e) { bump(e.dataset.f, +e.dataset.v); }, how() { W.how = !W.how; drawLog(); },
   setEff(e) { const x = W.ex[+e.dataset.i].sets[+e.dataset.j], v = +e.dataset.v; x.rpe = nf(x.rpe) === v ? '' : String(v); drawLog(); },
-  startHold() { const c = curOf(), x = setAt(c), t = nf(x.r); if (!t) { toast('Enter the seconds first.'); return; } wakeSound(); if (document.activeElement) document.activeElement.blur(); hold = { i: c[0], j: c[1], secs: t, side: 1, sides: isBoth(W.ex[c[0]]) ? 2 : 1 }; phase('ready', 5); W.cur = c; drawLog(1); },
-  stopHold() { const h = hold; hold = null; if (h.k === 'go') setAt([h.i, h.j]).r = String(Math.max(1, Math.round(h.secs - (h.end - Date.now()) / 1000))); drawLog(-1); },
-  seeAll() { hold = null; gPause(); W.all = true; drawLog(); $('#log').scrollTop = 0; }, seeOne() { W.all = false; if (W.rest && W.rest.over) endRest(); drawLog(); $('#log').scrollTop = 0; },
-  goEx(e) { const i = +e.dataset.i, j = W.ex[i].sets.findIndex(x => !x.done); W.all = false; if (W.guide) { gStart([i, j < 0 ? 0 : j]); drawLog(1); return; } look([i, j < 0 ? W.ex[i].sets.length - 1 : j]); drawLog(1); },
+  startHold() { const c = curOf(), x = setAt(c), t = x.cut && x.cut.r === x.r ? x.cut.aim : nf(x.r); if (!t) { toast('Enter the seconds first.'); return; } x.r = String(t); x.cut = null; wakeSound(); if (document.activeElement) document.activeElement.blur(); hold = { i: c[0], j: c[1], secs: t, side: 1, sides: isBoth(W.ex[c[0]]) ? 2 : 1 }; phase('ready', 5); W.cur = c; drawLog(1); },
+  usePlan() { const x = setAt(curOf()); x.r = String(x.g); x.cut = null; drawLog(); },
+  stopHold() { const h = hold, left = holdLeft(h); hold = null; unpause(); const x = setAt([h.i, h.j]); if (h.k === 'go' || h.rem) { x.r = String(Math.max(1, Math.round(h.secs - left))); x.cut = { r: x.r, aim: h.secs }; } drawLog(-1); },
+  seeAll() { if (hold || (gd && !gd.paused)) pauseWork(); W.all = true; drawLog(); $('#log').scrollTop = 0; }, seeOne() { W.all = false; if (W.rest && W.rest.over && !W.paused) endRest(); drawLog(); $('#log').scrollTop = 0; },
+  goEx(e) { hold = null; unpause(); const i = +e.dataset.i, j = W.ex[i].sets.findIndex(x => !x.done); W.all = false; if (W.guide) { gStart([i, j < 0 ? 0 : j]); drawLog(1); return; } look([i, j < 0 ? W.ex[i].sets.length - 1 : j]); drawLog(1); },
   addSet(e) { const i = +e.dataset.i, s = W.ex[i].sets, l = s[s.length - 1]; s.push({ w: l ? l.w : '', r: '', g: l ? l.g : null, rpe: '', done: false, warm: false }); settle(i); },
   addWarm(e) { const i = +e.dataset.i, x = W.ex[i], k = x.sets.filter(q => q.warm).length, st = stepOf(x, 'w'), w = nf((x.sets.find(q => !q.warm) || {}).w); x.sets.splice(k, 0, { w: w && !isBW(x.name) ? String(Math.max(st, Math.round(w * (k ? .75 : .5) / st) * st)) : '', r: '', g: 5, rpe: '', done: false, warm: true }); settle(i); },
   restAdj(e) { if (W.rest) { W.rest.end = Math.max(Date.now() + 1000, W.rest.end + +e.dataset.v * 1000); W.rest.total = Math.max(W.rest.total, (W.rest.end - Date.now()) / 1000); clocks(); saveW(); } }, restEnd() { endRest(); drawLog(1); },
@@ -1348,14 +1406,16 @@ function gestureAt(t, x) {
   const has = q => t.closest(q); if (!t.closest) return null;
   if ($('#dlg').open) return has('#dlg') && $('#dlg').scrollTop <= 0 && !has('input,textarea,select,svg,.map,.scroll') ? { v: 'sheet', el: $('#dlg') } : null;
   if (x < 18 || x > innerWidth - 18) return null;
-  if (!$('#log').hidden) { if (has('.dial input')) return { v: 'dial', h: hold ? '' : 'card', f: has('.dial input').dataset.f, el: $('.cd') }; if (has('.swr')) return { h: 'row', el: has('.swr') }; return has('.cd') && !hold ? { h: 'card', el: has('.cd') } : null; }
+  if (!$('#log').hidden) { if (has('.dial input')) return { v: 'dial', h: hold ? '' : 'card', f: has('.dial input').dataset.f, el: $('.cd') }; if (has('.swr')) return { h: 'row', el: has('.swr') }; return has('.cd') && !hold && !(W.paused && !W.guide) ? { h: 'card', el: has('.cd') } : null; }
   if (!S || !conn || has('nav,.ask,input,textarea,select')) return null;
   return { h: has('svg,.map,.scroll,.pick') ? '' : tab === 'plan' ? 'week' : tab === 'progress' ? 'tabs' : '', v: scrollY <= 0 && !has('.scroll') ? 'pull' : '', el: $('#app') };
 }
-document.addEventListener('touchstart', e => { const p = e.touches[0]; if (e.touches.length > 1) { G = null; return; } if (!e.target.closest('.swr')) shut(); const g = gestureAt(e.target, p.clientX); G = g && { ...g, x: p.clientX, y: p.clientY, n: 0, d: 0 }; }, { passive: true });
+document.addEventListener('touchstart', e => { const p = e.touches[0]; if (e.touches.length > 1) { G = null; return; } if (!e.target.closest('.swr')) shut(); const g = gestureAt(e.target, p.clientX); G = g && { ...g, x: p.clientX, y: p.clientY, n: 0, d: 0, t: Date.now() }; }, { passive: true });
 document.addEventListener('touchmove', e => {
   if (!G) return; const p = e.touches[0], dx = p.clientX - G.x, dy = p.clientY - G.y;
   if (!G.go) {
+    if (G.v === 'dial' && !G.set && Math.hypot(dx, dy) > 3) { G.set = 1; if (Date.now() - G.t < 200) G.v = ''; }
+    if (G.v === 'dial' && G.set && Math.abs(dy) >= Math.abs(dx) && e.cancelable) e.preventDefault();
     if (Math.hypot(dx, dy) < 10) return; const side = Math.abs(dx) > Math.abs(dy) * 1.3; G.go = side ? G.h : G.v;
     if (!G.go || ((G.go === 'sheet' || G.go === 'pull') && dy < 0)) { G = null; return; }
     if (G.go === 'dial' && document.activeElement) document.activeElement.blur(); if (G.go === 'row') { shut(G.el); G.from = G.el.classList.contains('open') ? -176 : 0; G.el.classList.add('mv'); } clearRep();
@@ -1401,7 +1461,7 @@ async function autoSync() { // pick up new watch data when the app is opened, at
   store.set('lastSync', Date.now());
   try { const n = writes, d = await api('corosSync', {}); if (n !== writes) { refresh(true); return; } setState(d.state); if ($('#log').hidden && !$('#dlg').open) render(); } catch { /* shown under Connections */ }
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden && W && W.guide) { gPause(); return; } if (document.hidden || !conn || !S) return; if (W && !$('#log').hidden) { openLog(); return; } if (Date.now() - lastSeen > 6e4 && !$('#dlg').open && !coachBusy) refresh(true).then(autoSync); lastSeen = Date.now(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && W && W.guide) { if (gd && !gd.paused) pauseWork(); return; } if (document.hidden || !conn || !S) return; if (W && !$('#log').hidden) { openLog(); return; } if (Date.now() - lastSeen > 6e4 && !$('#dlg').open && !coachBusy) refresh(true).then(autoSync); lastSeen = Date.now(); });
 addEventListener('online', () => { if (conn && S && outbox.length) refresh(true); });
 render();
 if (conn && S) { refresh(true).then(autoSync); if (W) openLog(); }
