@@ -384,6 +384,7 @@ function sky() {
   const root = document.documentElement, ground = getComputedStyle(root).getPropertyValue('--ground').trim(), hd = $('#app > .hd');
   let c = $('#log').hidden && hd && hd.getBoundingClientRect().bottom > 8 ? getComputedStyle(hd).backgroundColor : ground;
   if ($('#dlg') && $('#dlg').open) { const p = document.createElement('i'); p.style.color = c; root.append(p); const v = getComputedStyle(p).color.match(/[\d.]+/g).map(Number); p.remove(); c = `rgb(${[8, 14, 26].map((d, i) => Math.round(v[i] * .45 + d * .55)).join(',')})`; }
+  const strip = $('#sky').style, show = scrollY > 0 ? 'none' : ''; if (strip.display !== show) strip.display = show;
   if (c === skyNow) return; skyNow = c; root.style.setProperty('--sky', c);
   document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = c);
 }
