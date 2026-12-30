@@ -127,6 +127,7 @@ html{overflow-x:clip}
 body.mini #app{padding-bottom:100px}body.mini .ask{bottom:calc(130px + env(safe-area-inset-bottom))}body.mini #toast{bottom:calc(env(safe-area-inset-bottom) + 136px)}
 .sheet .tabs{--cd:var(--sunk)}.sheet .tabs.three{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
 #sky::after{content:'';position:absolute;left:0;right:0;top:100%;height:30px;background:linear-gradient(var(--sky,var(--ground)),transparent);opacity:var(--fade,0)}
+#fill{position:fixed;inset:0;visibility:hidden;pointer-events:none;z-index:-1}html{height:calc(100% + var(--gap,0px))}#log{bottom:calc(0px - var(--gap,0px))}.ask,#mini,#toast,dialog{margin-bottom:calc(0px - var(--gap,0px))}dialog::backdrop{bottom:calc(0px - var(--gap,0px))}
 #pull:empty{display:none}#pull{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translate(-50%,-90px);background:var(--ink);color:var(--ground);border-radius:99px;padding:9px 18px;font-weight:700;font-size:15px;z-index:9;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){button{transition:transform .12s}.swf{transition:transform .2s ease-out}.swr.mv .swf{transition:none}}
 button:not(:disabled):active{transform:scale(.965)}
@@ -175,7 +176,7 @@ svg.ch{display:block;width:100%;height:auto;overflow:visible}svg.ch text{font:50
 </style>
 </head>
 <body>
-<div id="sky" aria-hidden="true"></div>
+<div id="sky" aria-hidden="true"></div><div id="fill" aria-hidden="true"></div>
 <div id="page"><main id="app"></main></div>
 <nav id="nav" hidden aria-label="Main"><div></div></nav>
 <button id="mini" data-act="resume" hidden><div><b></b><span></span></div><i>Open</i></button>
@@ -392,6 +393,15 @@ function sky() {
   if (c === skyNow) return; skyNow = c; root.style.setProperty('--sky', c);
   document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = c);
 }
+/** After a turn to landscape and back, iPhones can report a screen that is too short by the height of the status bar. This adds the missing part back. */
+let gapNow = 0;
+function fitScreen() {
+  if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return;
+  const top = $('#sky').offsetHeight - 4, whole = navigator.standalone && top > 0 && innerWidth === screen.width && innerWidth < innerHeight, d = whole ? Math.round(screen.height - $('#fill').offsetHeight) : 0, g = d > 0 && d <= top + 4 ? d : 0;
+  if (scrollY) window.scrollTo(0, 0); if (g === gapNow) return; gapNow = g; document.documentElement.style.setProperty('--gap', g + 'px'); sky();
+}
+const fitSoon = () => [0, 150, 500, 1200].forEach(t => setTimeout(fitScreen, t));
+['resize', 'orientationchange', 'pageshow', 'focusout'].forEach(k => addEventListener(k, fitSoon)); document.addEventListener('visibilitychange', fitSoon); fitSoon();
 $('#page').addEventListener('scroll', sky, { passive: true });
 // a closing keyboard can leave the whole window shifted, so put it back
 addEventListener('focusout', () => setTimeout(() => { if (scrollY && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) window.scrollTo(0, 0); }, 120)); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => sky());
